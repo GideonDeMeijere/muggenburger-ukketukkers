@@ -101,7 +101,34 @@ function start_session(): void
         'httponly' => true,
         'samesite' => 'Lax',
     ]);
+    ensure_session_dir();
     session_start();
+}
+
+/**
+ * Zorg dat PHP sessies ergens kan opslaan. Op Plesk staat de sessiemap naast
+ * httpdocs (map tmp); is die weg of niet schrijfbaar, dan kiezen we zelf een map.
+ */
+function ensure_session_dir(): void
+{
+    if (ini_get('session.save_handler') !== 'files') {
+        return;
+    }
+    $current = (string) session_save_path();
+    $current = substr($current, (int) strrpos(';' . $current, ';')); // "N;/pad" -> "/pad"
+    if ($current !== '' && is_dir($current) && is_writable($current)) {
+        return;
+    }
+    $candidates = [dirname(ROOT) . '/tmp', rtrim(sys_get_temp_dir(), '/') . '/ukketukkers-sessies'];
+    foreach ($candidates as $dir) {
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0700, true);
+        }
+        if (is_dir($dir) && is_writable($dir)) {
+            session_save_path($dir);
+            return;
+        }
+    }
 }
 
 function csrf_token(): string
@@ -124,7 +151,16 @@ function csrf_check(): void
     $sent = $_POST['csrf'] ?? '';
     if (!is_string($sent) || !hash_equals($_SESSION['csrf'] ?? '', $sent)) {
         http_response_code(400);
-        exit('Het formulier is verlopen. Ga terug, ververs de pagina en probeer het opnieuw.');
+        $sessionLost = empty($_SESSION['csrf']);
+        $back = e((string) ($_SERVER['REQUEST_URI'] ?? '/'));
+        $tip = $sessionLost
+            ? '<p>De website kon je gegevens tussen twee klikken niet onthouden. Meestal komt dat doordat de map <code>tmp</code> naast <code>httpdocs</code> ontbreekt of niet schrijfbaar is. Maak die map aan in de File Manager van Plesk, of vraag je hostingpartij om de mappen van het domein te herstellen. Controleer ook of cookies aan staan in je browser.</p>'
+            : '<p>Je hebt de pagina waarschijnlijk te lang open laten staan, of in een ander tabblad opnieuw geopend.</p>';
+        exit('<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+            . '<title>Formulier verlopen</title><style>body{font:1.05rem/1.6 system-ui,sans-serif;max-width:40rem;margin:3rem auto;padding:0 1rem;color:#3B0A0D}'
+            . 'a{display:inline-block;margin-top:1rem;padding:.7em 1.3em;background:#FFD21F;color:#3B0A0D;border:2px solid #3B0A0D;border-radius:999px;font-weight:800;text-decoration:none}'
+            . 'code{background:#FFF1A8;padding:0 .3rem}</style></head><body><h1>Het formulier is verlopen</h1>'
+            . $tip . '<a href="' . $back . '">Terug naar het formulier</a></body></html>');
     }
 }
 
