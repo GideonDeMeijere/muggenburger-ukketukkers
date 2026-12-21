@@ -1,0 +1,8 @@
+config.local.php
+uploads/*
+!uploads/.htaccess
+!uploads/index.html
+!uploads/thumbs/
+uploads/thumbs/*
+!uploads/thumbs/index.html
+.DS_Store

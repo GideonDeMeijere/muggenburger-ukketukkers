@@ -1,0 +1,136 @@
+/* Beheeromgeving: rustig en duidelijk, in dezelfde kleuren als de site. */
+@font-face { font-family: "Bagel Fat One"; src: url("../fonts/bagel-fat-one-latin.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Figtree"; src: url("../fonts/figtree-latin.woff2") format("woff2"); font-weight: 300 900; font-display: swap; }
+
+:root {
+    --geel: #FFD21F;
+    --geel-licht: #FFF6C7;
+    --rood: #D7141A;
+    --rood-donker: #A50E13;
+    --kastanje: #3B0A0D;
+    --grijs: #6B5557;
+    --lijn: #E7D9C9;
+    --edge: 2px solid var(--kastanje);
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 1rem/1.55 "Figtree", system-ui, sans-serif; color: var(--kastanje); background: #FBF8F2; }
+h1, h2 { font-family: "Bagel Fat One", system-ui, sans-serif; font-weight: 400; line-height: 1.1; }
+h1 { font-size: 2.2rem; margin: 0 0 1.2rem; }
+h2 { font-size: 1.4rem; margin: 0 0 1rem; }
+a { color: var(--rood-donker); font-weight: 700; }
+:focus-visible { outline: 3px solid var(--kastanje); outline-offset: 2px; box-shadow: 0 0 0 5px var(--geel); }
+svg { display: block; }
+
+.admin-bar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem;
+    padding: 0.6rem 1.25rem; background: var(--rood); color: #fff; border-bottom: 3px solid var(--kastanje);
+}
+.admin-brand { display: flex; align-items: center; gap: 0.4rem; color: #fff; text-decoration: none; font: 1.35rem "Bagel Fat One", sans-serif; }
+.admin-mascot { width: 40px; height: 40px; }
+.admin-nav { display: flex; flex-wrap: wrap; gap: 0.25rem; flex: 1; }
+.admin-nav a { color: #fff; text-decoration: none; padding: 0.35rem 0.8rem; border-radius: 999px; }
+.admin-nav a:hover { background: rgba(255,255,255,0.15); }
+.admin-nav a[aria-current="page"] { background: var(--geel); color: var(--kastanje); }
+.admin-user { display: flex; align-items: center; gap: 1rem; }
+.admin-user a, .admin-user .link-button { color: #fff; }
+.admin-user form { margin: 0; }
+
+.admin-main { max-width: 1180px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+
+.panel { background: #fff; border: 1px solid var(--lijn); border-radius: 14px; padding: 1.4rem; margin: 0 0 1.5rem; min-width: 0; }
+fieldset.panel { display: block; }
+fieldset.panel legend { font: 1.3rem "Bagel Fat One", sans-serif; padding: 0 0.4rem; }
+.panel-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem; margin-bottom: 0.5rem; }
+.panel-head h2 { margin: 0; }
+.panel-danger { border-color: #F2B8BA; }
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 1.5rem; align-items: start; }
+.split > .panel { margin: 0 0 1.5rem; }
+@media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+.card {
+    display: flex; flex-direction: column; padding: 1.25rem; background: var(--geel); color: var(--kastanje);
+    border: var(--edge); border-radius: 14px; text-decoration: none; box-shadow: 4px 4px 0 var(--kastanje);
+}
+.card:hover { transform: translate(-1px, -1px); box-shadow: 6px 6px 0 var(--kastanje); }
+.card-number { font: 2.6rem/1 "Bagel Fat One", sans-serif; }
+.card-label { font-weight: 600; margin-bottom: 0.8rem; }
+.card-action { margin-top: auto; text-decoration: underline; }
+.help-list { margin: 0; padding-left: 1.2rem; }
+.help-list li + li { margin-top: 0.5rem; }
+
+.form { display: grid; gap: 1rem; }
+.form label { display: block; font-weight: 700; }
+.form label > input, .form label > textarea { display: block; margin-top: 0.3rem; }
+.form label > .help { display: block; margin-top: 0.3rem; }
+.form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1rem; }
+.optional { font-weight: 400; color: var(--grijs); }
+.help { font-weight: 400; font-size: 0.9rem; color: var(--grijs); }
+input:not([type=checkbox]):not([type=radio]):not([type=file]), textarea {
+    width: 100%; font: inherit; font-weight: 400; color: inherit; padding: 0.6rem 0.75rem;
+    border: 2px solid #CDBBAA; border-radius: 10px; background: #fff;
+}
+input:focus, textarea:focus { border-color: var(--kastanje); outline: none; box-shadow: 0 0 0 3px var(--geel); }
+textarea { resize: vertical; line-height: 1.5; }
+textarea.code { font-family: ui-monospace, monospace; font-size: 0.85rem; }
+label.check { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; }
+label.check input { width: 1.2rem; height: 1.2rem; accent-color: var(--rood); }
+.form-actions { display: flex; align-items: center; gap: 1rem; }
+.fieldset-stack { display: grid; gap: 1.5rem; }
+form.form > fieldset.panel { display: grid; gap: 1rem; margin: 0; }
+.sticky-save { position: sticky; bottom: 0; padding: 1rem 0; background: linear-gradient(transparent, #FBF8F2 35%); }
+
+.btn {
+    display: inline-block; font: 800 1rem "Figtree", sans-serif; padding: 0.7em 1.3em; cursor: pointer;
+    border: var(--edge); border-radius: 999px; background: var(--geel); color: var(--kastanje);
+    text-decoration: none; box-shadow: 3px 3px 0 var(--kastanje); justify-self: start;
+}
+.btn:hover { background: #FFDD4F; }
+.btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--kastanje); }
+.btn:disabled { opacity: 0.7; cursor: progress; }
+.btn-small { padding: 0.45em 1em; font-size: 0.9rem; }
+.btn-danger { background: var(--rood); color: #fff; }
+.btn-danger:hover { background: var(--rood-donker); }
+.link-button { font: inherit; font-weight: 700; background: none; border: 0; padding: 0; color: var(--rood-donker); text-decoration: underline; cursor: pointer; }
+.link-button.danger { color: var(--rood); }
+
+.alert { padding: 0.8rem 1rem; border-radius: 10px; border: 2px solid; font-weight: 600; }
+.alert-ok { background: #E8F6E5; border-color: #3E8E36; color: #1F4A1A; }
+.alert-error { background: #FDE8E8; border-color: var(--rood); color: #7A0A0E; }
+.muted { color: var(--grijs); }
+.tag { display: inline-block; font-size: 0.75rem; font-weight: 800; padding: 0.05rem 0.5rem; border-radius: 999px; background: var(--geel); border: 1px solid var(--kastanje); vertical-align: middle; }
+
+.admin-day { font-size: 1rem; margin: 1.25rem 0 0.25rem; padding-bottom: 0.25rem; border-bottom: 2px solid var(--kastanje); }
+.admin-day.is-past { color: var(--grijs); border-color: var(--lijn); }
+.row { display: grid; grid-template-columns: 6.5rem 1fr auto; gap: 0.75rem; align-items: start; padding: 0.7rem 0.5rem; border-bottom: 1px solid var(--lijn); border-radius: 8px; }
+.row:not(:has(.row-time)) { grid-template-columns: 1fr auto; }
+.row.is-active { background: var(--geel-licht); }
+.row-time { font-weight: 800; font-variant-numeric: tabular-nums; }
+.row-actions { display: flex; flex-wrap: wrap; gap: 0.4rem 0.9rem; justify-content: flex-end; }
+.row-actions form { margin: 0; }
+@media (max-width: 600px) {
+    .row { grid-template-columns: 1fr; }
+    .row-actions { justify-content: flex-start; }
+}
+
+.dropzone {
+    display: grid; gap: 0.4rem; justify-items: center; text-align: center; padding: 2rem 1rem;
+    border: 3px dashed #CDBBAA; border-radius: 14px; background: var(--geel-licht); cursor: pointer;
+}
+.dropzone.is-over { border-color: var(--rood); background: #FFE98A; }
+.dropzone-text { font: 1.2rem "Bagel Fat One", sans-serif; }
+.dropzone input { max-width: 100%; font: inherit; }
+.dropzone-files { font-weight: 800; }
+
+.photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+.photo-card { margin: 0; display: grid; gap: 0.5rem; padding: 0.6rem; border: 1px solid var(--lijn); border-radius: 12px; }
+.photo-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; }
+.photo-card label { display: grid; gap: 0.2rem; font-weight: 700; font-size: 0.9rem; }
+.photo-card label.check { display: flex; }
+.photo-card form { margin: 0; }
+
+.auth-page { min-height: 100vh; display: grid; place-items: center; padding: 1.5rem; background: var(--geel); }
+.auth-card { width: min(100%, 440px); background: #fff; border: 3px solid var(--kastanje); border-radius: 18px; padding: 2rem; box-shadow: 6px 6px 0 var(--kastanje); }
+.auth-card h1 { font-size: 1.8rem; }
+.auth-mascot { width: 110px; margin: -4.5rem auto 0.5rem; }
+.auth-card code { background: var(--geel-licht); padding: 0 0.3rem; border-radius: 4px; }
