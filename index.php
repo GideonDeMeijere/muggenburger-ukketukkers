@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__ . '/inc/layout.php';
+require_once __DIR__ . '/inc/stoet.php';
 
 $upcoming = db()->query('SELECT * FROM events WHERE datum >= CURDATE() ORDER BY datum, start_tijd IS NULL, start_tijd LIMIT 4')->fetchAll();
 $photos = db()->query('SELECT p.*, a.titel AS album_titel FROM photos p JOIN albums a ON a.id = p.album_id ORDER BY p.created_at DESC, p.id DESC LIMIT 6')->fetchAll();
@@ -26,9 +27,10 @@ page_header('Home', 'home');
     </div>
 </section>
 
+<section class="parade">
+    <div class="stoet-vak"><?= stoet_svg() ?></div>
 <?php if ($start !== ''): ?>
-<section class="countdown" data-start="<?= e($start) ?>" data-end="<?= e($eind) ?>" aria-live="polite">
-    <div class="countdown-inner">
+    <div class="countdown" data-start="<?= e($start) ?>" data-end="<?= e($eind) ?>" aria-live="polite">
         <h2 class="countdown-heading">Nog even en Schagen is Muggenburg</h2>
         <div class="countdown-clock" hidden>
             <p><span data-unit="d">0</span> dagen</p>
@@ -38,8 +40,8 @@ page_header('Home', 'home');
         </div>
         <p class="countdown-date">Carnaval begint op <?= e(nl_date($start)) ?> om <?= e(date('H:i', strtotime($start))) ?> uur.</p>
     </div>
-</section>
 <?php endif; ?>
+</section>
 
 <section class="section">
     <div class="section-head">

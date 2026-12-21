@@ -14,6 +14,20 @@
         });
     }
 
+    /* ---------- Praalwagen rijdt binnen zodra hij in beeld komt ---------- */
+    var stoet = document.querySelector('.stoet');
+    if (stoet && !reduceMotion && 'IntersectionObserver' in window) {
+        stoet.classList.add('is-wachtend');
+        var observer = new IntersectionObserver(function (entries) {
+            if (entries[0].isIntersecting) {
+                stoet.classList.remove('is-wachtend');
+                stoet.classList.add('is-rijdend');
+                observer.disconnect();
+            }
+        }, { threshold: 0.3 });
+        observer.observe(stoet);
+    }
+
     /* ---------- Aftelklok ---------- */
     var countdown = document.querySelector('.countdown');
     if (countdown) {

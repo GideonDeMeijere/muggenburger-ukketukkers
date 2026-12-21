@@ -290,13 +290,29 @@ a:hover { color: var(--rood); }
     .sticker-oldest { font-size: 0.9rem; right: -14%; }
 }
 
-/* ---------- Aftelklok ---------- */
+/* ---------- Optocht en aftelklok ---------- */
 
-.countdown {
+.parade {
     background: var(--rood);
     color: var(--wit);
     border-bottom: var(--edge);
-    padding: clamp(2rem, 5vw, 3.5rem) 1rem;
+    overflow: hidden;
+}
+.stoet-vak { display: flex; justify-content: flex-end; padding-top: clamp(1.25rem, 4vw, 2.5rem); }
+.stoet { display: block; width: 100%; max-width: 880px; height: auto; overflow: visible; }
+
+/* De wagen rijdt binnen zodra hij in beeld komt; de lampjes knipperen. */
+@media (prefers-reduced-motion: no-preference) {
+    .stoet.is-wachtend .rijdt { transform: translateX(-1100px); }
+    .stoet.is-rijdend .rijdt { animation: rijd 3.2s cubic-bezier(.15, .7, .3, 1) both; }
+    @keyframes rijd { from { transform: translateX(-1100px); } }
+    .stoet .lamp:nth-child(odd) { animation: lamp 1.8s steps(1) infinite; }
+    .stoet .lamp:nth-child(even) { animation: lamp 1.8s -0.9s steps(1) infinite; }
+    @keyframes lamp { 50% { fill: #FF8A00; } }
+}
+
+.countdown {
+    padding: clamp(1.75rem, 4vw, 3rem) 1rem clamp(2rem, 5vw, 3.5rem);
     text-align: center;
 }
 .countdown-heading { font-size: var(--t-lg); margin-bottom: 1rem; }
