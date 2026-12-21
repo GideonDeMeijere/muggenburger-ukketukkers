@@ -32,7 +32,7 @@ $groups = [
         'adres' => ['Adres (onderaan elke pagina)', 'textarea', ''],
         'email' => ['E-mailadres', 'email', 'Laat leeg om geen e-mailadres te tonen.'],
         'facebook' => ['Facebookpagina (link)', 'url', ''],
-        'instagram' => ['Instagram (link)', 'url', ''],
+        'instagram' => ['Instagram (link)', 'url', 'Bijvoorbeeld https://www.instagram.com/jullieaccount/. Verschijnt onderaan elke pagina en op de onderhoudspagina.'],
     ],
 ];
 

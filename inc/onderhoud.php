@@ -35,6 +35,7 @@ function maintenance_gate(): void
     header('Retry-After: 3600');
     header('X-Robots-Tag: noindex');
     $facebook = setting('facebook');
+    $instagram = setting('instagram');
     $tekst = setting('onderhoud_tekst') ?: ONDERHOUD_STANDAARD_TEKST;
     ?><!doctype html>
 <html lang="nl">
@@ -54,8 +55,11 @@ function maintenance_gate(): void
         <p class="onderhoud-brand"><?= mascot_svg('onderhoud-mascot') ?> Muggenburger Ukketukkers</p>
         <h1 class="onderhoud-title">Even geduld, de wagen wordt opgebouwd</h1>
         <div class="onderhoud-lead"><?= paragraphs($tekst) ?></div>
-        <?php if ($facebook): ?>
-            <p><a class="btn" href="<?= e($facebook) ?>" rel="noopener">Volg ons op Facebook</a></p>
+        <?php if ($facebook || $instagram): ?>
+            <p class="hero-actions">
+                <?php if ($instagram): ?><a class="btn" href="<?= e($instagram) ?>" rel="noopener">Volg ons op Instagram</a><?php endif; ?>
+                <?php if ($facebook): ?><a class="btn<?= $instagram ? ' btn-ghost' : '' ?>" href="<?= e($facebook) ?>" rel="noopener">Volg ons op Facebook</a><?php endif; ?>
+            </p>
         <?php endif; ?>
     </div>
     <div class="stoet-vak"><?= stoet_svg(setting('editie', '90')) ?></div>
