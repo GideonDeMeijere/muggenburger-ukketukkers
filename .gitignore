@@ -6,3 +6,4 @@ uploads/*
 uploads/thumbs/*
 !uploads/thumbs/index.html
 .DS_Store
+inc/.sessies/

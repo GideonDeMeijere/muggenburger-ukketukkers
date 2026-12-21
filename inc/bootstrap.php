@@ -119,12 +119,16 @@ function ensure_session_dir(): void
     if ($current !== '' && is_dir($current) && is_writable($current)) {
         return;
     }
-    $candidates = [dirname(ROOT) . '/tmp', rtrim(sys_get_temp_dir(), '/') . '/ukketukkers-sessies'];
+    $candidates = [
+        dirname(ROOT) . '/tmp',
+        rtrim(sys_get_temp_dir(), '/') . '/ukketukkers-sessies',
+        __DIR__ . '/.sessies', // binnen inc/, dat door .htaccess is afgeschermd
+    ];
     foreach ($candidates as $dir) {
-        if (!is_dir($dir)) {
+        if (!@is_dir($dir)) {
             @mkdir($dir, 0700, true);
         }
-        if (is_dir($dir) && is_writable($dir)) {
+        if (@is_dir($dir) && @is_writable($dir)) {
             session_save_path($dir);
             return;
         }
