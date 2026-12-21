@@ -25,6 +25,9 @@ $groups = [
     'Planning' => [
         'planning_notitie' => ['Tekst boven het programma', 'textarea', 'Bijvoorbeeld "Onder voorbehoud". Laat leeg om niets te tonen.'],
     ],
+    'Onderhoudspagina' => [
+        'onderhoud_tekst' => ['Tekst op de onderhoudspagina', 'textarea', 'Aan- en uitzetten doe je op het Overzicht.'],
+    ],
     'Contact en social media' => [
         'adres' => ['Adres (onderaan elke pagina)', 'textarea', ''],
         'email' => ['E-mailadres', 'email', 'Laat leeg om geen e-mailadres te tonen.'],
@@ -63,10 +66,10 @@ foreach ($errors as $error): ?><p class="alert alert-error"><?= e($error) ?></p>
 <form method="post" class="form">
     <?= csrf_field() ?>
     <?php foreach ($groups as $title => $fields): ?>
-        <fieldset class="panel">
+        <fieldset class="panel" id="<?= e(strtolower(strtok($title, ' '))) ?>">
             <legend><?= e($title) ?></legend>
             <?php foreach ($fields as $key => [$label, $type, $help]):
-                $value = is_post() ? (string) ($_POST[$key] ?? '') : setting($key); ?>
+                $value = is_post() ? (string) ($_POST[$key] ?? '') : setting($key, $key === 'onderhoud_tekst' ? ONDERHOUD_STANDAARD_TEKST : ''); ?>
                 <label><?= e($label) ?>
                     <?php if ($type === 'textarea'): ?>
                         <textarea name="<?= e($key) ?>" rows="<?= max(3, min(10, substr_count($value, "\n") + 3 + (int) (mb_strlen($value) / 90))) ?>"><?= e($value) ?></textarea>

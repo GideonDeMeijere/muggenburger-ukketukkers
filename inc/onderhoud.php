@@ -1,0 +1,68 @@
+<?php
+declare(strict_types=1);
+
+require_once __DIR__ . '/bootstrap.php';
+
+const ONDERHOUD_STANDAARD_TEKST = "De website van de Muggenburger Ukketukkers krijgt een opknapbeurt. We bouwen de wagen nog even af, kom snel terug!";
+
+/** Staat de onderhoudsmodus aan? Standaard aan tot een beheerder hem uitzet. */
+function maintenance_on(): bool
+{
+    return setting('onderhoud', '1') === '1';
+}
+
+/** Is de bezoeker een ingelogde beheerder? Start alleen een sessie als er al een sessiecookie is. */
+function visitor_is_admin(): bool
+{
+    if (!isset($_COOKIE['ukketukkers'])) {
+        return false;
+    }
+    start_session();
+    return !empty($_SESSION['user_id']);
+}
+
+/** Toon de onderhoudspagina aan gewone bezoekers en stop daarna. */
+function maintenance_gate(): void
+{
+    if (!maintenance_on() || visitor_is_admin()) {
+        return;
+    }
+
+    require_once __DIR__ . '/layout.php';
+    require_once __DIR__ . '/stoet.php';
+
+    http_response_code(503);
+    header('Retry-After: 3600');
+    header('X-Robots-Tag: noindex');
+    $facebook = setting('facebook');
+    $tekst = setting('onderhoud_tekst') ?: ONDERHOUD_STANDAARD_TEKST;
+    ?><!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Even geduld – Muggenburger Ukketukkers</title>
+<meta name="theme-color" content="#D7141A">
+<link rel="icon" href="<?= e(url('assets/img/favicon.svg')) ?>" type="image/svg+xml">
+<link rel="stylesheet" href="<?= e(url('assets/css/style.css')) ?>?v=4">
+<script src="<?= e(url('assets/js/main.js')) ?>?v=3" defer></script>
+</head>
+<body class="page-onderhoud">
+<main class="onderhoud">
+    <div class="onderhoud-text">
+        <p class="onderhoud-brand"><?= mascot_svg('onderhoud-mascot') ?> Muggenburger Ukketukkers</p>
+        <h1 class="onderhoud-title">Even geduld, de wagen wordt opgebouwd</h1>
+        <div class="onderhoud-lead"><?= paragraphs($tekst) ?></div>
+        <?php if ($facebook): ?>
+            <p><a class="btn" href="<?= e($facebook) ?>" rel="noopener">Volg ons op Facebook</a></p>
+        <?php endif; ?>
+    </div>
+    <div class="stoet-vak"><?= stoet_svg(setting('editie', '90')) ?></div>
+</main>
+<div class="onderhoud-band" aria-hidden="true"></div>
+</body>
+</html>
+<?php
+    exit;
+}

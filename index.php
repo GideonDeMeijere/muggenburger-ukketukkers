@@ -16,32 +16,26 @@ page_header('Home', 'home');
         <h1 class="hero-title"><span>Muggenburger</span> <span>Ukketukkers</span></h1>
         <div class="hero-lead"><?= paragraphs(setting('hero_tekst')) ?></div>
         <p class="hero-actions">
-            <a class="btn btn-red" href="<?= e(url('planning.php')) ?>">Bekijk het programma</a>
+            <a class="btn" href="<?= e(url('planning.php')) ?>">Bekijk het programma</a>
             <a class="btn btn-ghost" href="<?= e(url('over-ons.php')) ?>">Over de vereniging</a>
         </p>
     </div>
-    <div class="hero-art">
-        <?= mascot_svg('hero-mascot') ?>
-        <p class="sticker sticker-edition"><span class="sticker-number"><?= e($editie) ?>e</span> editie</p>
-        <p class="sticker sticker-oldest">De oudste boven het IJ</p>
-    </div>
+    <p class="sticker sticker-oldest">De oudste boven het IJ</p>
+    <div class="stoet-vak"><?= stoet_svg($editie) ?></div>
 </section>
 
-<section class="parade">
-    <div class="stoet-vak"><?= stoet_svg() ?></div>
 <?php if ($start !== ''): ?>
-    <div class="countdown" data-start="<?= e($start) ?>" data-end="<?= e($eind) ?>" aria-live="polite">
-        <h2 class="countdown-heading">Nog even en Schagen is Muggenburg</h2>
-        <div class="countdown-clock" hidden>
-            <p><span data-unit="d">0</span> dagen</p>
-            <p><span data-unit="h">0</span> uur</p>
-            <p><span data-unit="m">0</span> minuten</p>
-            <p><span data-unit="s">0</span> seconden</p>
-        </div>
-        <p class="countdown-date">Carnaval begint op <?= e(nl_date($start)) ?> om <?= e(date('H:i', strtotime($start))) ?> uur.</p>
+<section class="countdown" data-start="<?= e($start) ?>" data-end="<?= e($eind) ?>" aria-live="polite">
+    <h2 class="countdown-heading">Nog even en Schagen is Muggenburg</h2>
+    <div class="countdown-clock" hidden>
+        <p><span data-unit="d">0</span> dagen</p>
+        <p><span data-unit="h">0</span> uur</p>
+        <p><span data-unit="m">0</span> minuten</p>
+        <p><span data-unit="s">0</span> seconden</p>
     </div>
-<?php endif; ?>
+    <p class="countdown-date">Carnaval begint op <?= e(nl_date($start)) ?> om <?= e(date('H:i', strtotime($start))) ?> uur.</p>
 </section>
+<?php endif; ?>
 
 <section class="section">
     <div class="section-head">

@@ -72,7 +72,9 @@ INSERT IGNORE INTO settings (sleutel, waarde) VALUES
 ('adres', 'De Gevel\nMarkt 3\n1741 BS Schagen'),
 ('email', ''),
 ('facebook', 'https://www.facebook.com/cvmuggenburgerukketukkers/'),
-('instagram', '');
+('instagram', ''),
+('onderhoud', '1'),
+('onderhoud_tekst', 'De website van de Muggenburger Ukketukkers krijgt een opknapbeurt. We bouwen de wagen nog even af, kom snel terug!');
 
 -- Voorbeeldprogramma carnaval 2027 (gebaseerd op het vaste programma; controleer de tijden)
 INSERT INTO events (datum, start_tijd, eind_tijd, titel, locatie, omschrijving, uitgelicht)

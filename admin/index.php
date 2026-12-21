@@ -3,6 +3,14 @@ declare(strict_types=1);
 require_once __DIR__ . '/../inc/admin_layout.php';
 $user = require_login();
 
+if (is_post() && ($_POST['action'] ?? '') === 'onderhoud') {
+    csrf_check();
+    $aan = ($_POST['aan'] ?? '') === '1';
+    save_setting('onderhoud', $aan ? '1' : '0');
+    flash($aan ? 'De onderhoudspagina staat aan. Bezoekers zien de website nu niet.' : 'De onderhoudspagina staat uit. De website is weer voor iedereen zichtbaar.');
+    redirect('index.php');
+}
+
 $stats = [
     'komend' => (int) db()->query('SELECT COUNT(*) FROM events WHERE datum >= CURDATE()')->fetchColumn(),
     'albums' => (int) db()->query('SELECT COUNT(*) FROM albums')->fetchColumn(),
@@ -12,6 +20,22 @@ $next = db()->query('SELECT * FROM events WHERE datum >= CURDATE() ORDER BY datu
 
 admin_header('Hoi ' . explode(' ', $user['naam'])[0] . '!', 'dashboard');
 ?>
+<section class="panel maintenance-panel<?= maintenance_on() ? ' is-on' : '' ?>">
+    <h2>Onderhoudspagina</h2>
+    <?php if (maintenance_on()): ?>
+        <p><strong>Staat aan.</strong> Bezoekers zien alleen de onderhoudspagina. Jij ziet als ingelogde beheerder de echte website.</p>
+    <?php else: ?>
+        <p><strong>Staat uit.</strong> De website is voor iedereen zichtbaar.</p>
+    <?php endif; ?>
+    <form method="post" class="form-actions">
+        <?= csrf_field() ?>
+        <input type="hidden" name="action" value="onderhoud">
+        <input type="hidden" name="aan" value="<?= maintenance_on() ? '0' : '1' ?>">
+        <button class="btn"><?= maintenance_on() ? 'Website openzetten' : 'Onderhoudspagina aanzetten' ?></button>
+        <a href="teksten.php#onderhoudspagina">Tekst aanpassen</a>
+    </form>
+</section>
+
 <div class="cards">
     <a class="card" href="planning.php">
         <span class="card-number"><?= $stats['komend'] ?></span>

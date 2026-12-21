@@ -134,3 +134,6 @@ form.form > fieldset.panel { display: grid; gap: 1rem; margin: 0; }
 .auth-card h1 { font-size: 1.8rem; }
 .auth-mascot { width: 110px; margin: -4.5rem auto 0.5rem; }
 .auth-card code { background: var(--geel-licht); padding: 0 0.3rem; border-radius: 4px; }
+
+.maintenance-panel { border-width: 2px; }
+.maintenance-panel.is-on { border-color: var(--rood); background: #FFF1F1; }

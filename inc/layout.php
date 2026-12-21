@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
+require_once __DIR__ . '/onderhoud.php';
 
 /** De mascotte: een mug met narrenkap. */
 function mascot_svg(string $class = 'mascot'): string
@@ -37,6 +38,7 @@ SVG;
 
 function page_header(string $title, string $active = '', string $description = ''): void
 {
+    maintenance_gate();
     $nav = [
         'home' => ['index.php', 'Home'],
         'over' => ['over-ons.php', 'Over ons'],
@@ -62,6 +64,9 @@ function page_header(string $title, string $active = '', string $description = '
 </head>
 <body class="page-<?= e($active) ?>">
 <a class="skip-link" href="#inhoud">Direct naar de inhoud</a>
+<?php if (maintenance_on()): ?>
+<p class="maintenance-bar">De onderhoudspagina staat aan: bezoekers zien deze site nu niet. <a href="<?= e(url('admin/index.php')) ?>">Zet hem uit in het beheer</a></p>
+<?php endif; ?>
 <header class="site-header">
     <a class="brand" href="<?= e(url('index.php')) ?>">
         <?= mascot_svg('brand-mascot') ?>
