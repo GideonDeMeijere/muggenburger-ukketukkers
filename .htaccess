@@ -1,17 +1,12 @@
 Options -Indexes
 DirectoryIndex index.php
 
-<FilesMatch "^(config\.local\.php|config\.example\.php|README\.md|\.git.*)$">
+<FilesMatch "^(config\.local\.php|config\.example\.php|README\.md|\.user\.ini|\.git.*)$">
     Require all denied
 </FilesMatch>
 RedirectMatch 404 /\.git
 
-<IfModule mod_php.c>
-    php_value upload_max_filesize 16M
-    php_value post_max_size 128M
-    php_value max_file_uploads 50
-    php_value memory_limit 256M
-</IfModule>
+# PHP-instellingen (uploadgrootte, geheugen) staan in .user.ini.
 
 <IfModule mod_expires.c>
     ExpiresActive On
