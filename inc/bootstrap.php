@@ -75,6 +75,12 @@ function e(?string $value): string
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+/** Standaardteksten voor instellingen die nog niet in de database staan. */
+const STANDAARD_TEKSTEN = [
+    'over_kort_titel' => 'In het kort',
+    'over_kort' => "Thuisbasis: De Gevel aan de Markt in Schagen\nTijdens carnaval: Heet Schagen Muggenburg\nEditie {jaar}: De {editie}e\nAan het hoofd: {koning}",
+];
+
 /** Tekst met witregels omzetten naar alinea's. */
 function paragraphs(?string $text): string
 {

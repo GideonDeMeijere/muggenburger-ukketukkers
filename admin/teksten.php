@@ -21,6 +21,8 @@ $groups = [
         'over_geschiedenis' => ['Geschiedenis', 'textarea', 'Laat een witregel tussen alinea\'s.'],
         'over_voor_wie' => ['Carnaval voor iedereen', 'textarea', ''],
         'over_samen' => ['Samen met de buren', 'textarea', ''],
+        'over_kort_titel' => ['Kop van het blok "In het kort"', 'text', ''],
+        'over_kort' => ['Regels in het blok "In het kort"', 'textarea', 'Eén gegeven per regel, als "Thuisbasis: De Gevel". {editie}, {jaar} en {koning} worden automatisch ingevuld. Laat leeg om het blok te verbergen.'],
     ],
     'Planning' => [
         'planning_notitie' => ['Tekst boven het programma', 'textarea', 'Bijvoorbeeld "Onder voorbehoud". Laat leeg om niets te tonen.'],
@@ -69,7 +71,7 @@ foreach ($errors as $error): ?><p class="alert alert-error"><?= e($error) ?></p>
         <fieldset class="panel" id="<?= e(strtolower(strtok($title, ' '))) ?>">
             <legend><?= e($title) ?></legend>
             <?php foreach ($fields as $key => [$label, $type, $help]):
-                $value = is_post() ? (string) ($_POST[$key] ?? '') : setting($key, $key === 'onderhoud_tekst' ? ONDERHOUD_STANDAARD_TEKST : ''); ?>
+                $value = is_post() ? (string) ($_POST[$key] ?? '') : setting($key, $key === 'onderhoud_tekst' ? ONDERHOUD_STANDAARD_TEKST : (STANDAARD_TEKSTEN[$key] ?? '')); ?>
                 <label><?= e($label) ?>
                     <?php if ($type === 'textarea'): ?>
                         <textarea name="<?= e($key) ?>" rows="<?= max(3, min(10, substr_count($value, "\n") + 3 + (int) (mb_strlen($value) / 90))) ?>"><?= e($value) ?></textarea>
