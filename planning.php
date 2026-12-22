@@ -5,14 +5,20 @@ require_once __DIR__ . '/inc/layout.php';
 $archive = isset($_GET['archief']);
 $sql = $archive
     ? 'SELECT * FROM events WHERE datum < CURDATE() ORDER BY datum DESC, start_tijd IS NULL, start_tijd'
-    : 'SELECT * FROM events WHERE datum >= CURDATE() ORDER BY datum, start_tijd IS NULL, start_tijd';
+    // Ook de afgelopen 30 dagen: die staan op de pagina achter de knop "Eerdere activiteiten"
+    : 'SELECT * FROM events WHERE datum >= CURDATE() - INTERVAL 30 DAY ORDER BY datum, start_tijd IS NULL, start_tijd';
 $days = [];
 foreach (db()->query($sql) as $event) {
     $days[$event['datum']][] = $event;
 }
 $schema = [];
+$hasUpcoming = false;
 if (!$archive) {
-    foreach ($days as $events) {
+    foreach ($days as $date => $events) {
+        if ($date < date('Y-m-d')) {
+            continue;
+        }
+        $hasUpcoming = true;
         foreach ($events as $event) {
             $schema[] = event_schema($event);
         }
@@ -30,7 +36,7 @@ page_header($archive ? 'Eerdere activiteiten' : 'Planning', 'planning', 'Het car
 </section>
 
 <section class="section">
-    <?php if (!$days): ?>
+    <?php if ($archive ? !$days : !$hasUpcoming): ?>
         <p class="empty"><?= $archive ? 'Er staan nog geen eerdere activiteiten in het archief.' : 'Het programma voor het volgende carnaval wordt nog gemaakt. Kom snel terug!' ?></p>
     <?php endif; ?>
 
@@ -50,7 +56,7 @@ page_header($archive ? 'Eerdere activiteiten' : 'Planning', 'planning', 'Het car
         <?php if ($archive): ?>
             <a href="<?= e(url('planning.php')) ?>">Terug naar het komende programma</a>
         <?php elseif ($hasPast): ?>
-            <a href="<?= e(url('planning.php?archief=1')) ?>">Bekijk eerdere activiteiten</a>
+            <a href="<?= e(url('planning.php?archief=1')) ?>">Bekijk alle eerdere activiteiten, ook van vorige jaren</a>
         <?php endif; ?>
     </p>
 </section>

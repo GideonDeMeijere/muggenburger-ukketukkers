@@ -609,6 +609,9 @@ a:hover { color: var(--rood); }
 .timeline .event:last-child .event-punt::before,
 .timeline .event.is-laatste .event-punt::before { bottom: auto; height: calc(var(--punt-y) + var(--pad-top)); }
 .event.is-verborgen, .day.is-verborgen { display: none; }
+/* Eén activiteit op een dag: alleen het bolletje, geen lijn */
+.timeline .event:only-child:not(.is-aankomend) .event-punt::before,
+.timeline .event.is-eerste.is-laatste:not(.is-aankomend) .event-punt::before { display: none; }
 .vorige-knop { margin-bottom: 2rem; }
 .day.is-verborgen + .day, .vorige-knop + .day { margin-top: 0; }
 .event-punt::after {
