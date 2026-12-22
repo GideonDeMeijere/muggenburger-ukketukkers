@@ -4,6 +4,7 @@ require_once __DIR__ . '/inc/layout.php';
 require_once __DIR__ . '/inc/stoet.php';
 
 $upcoming = db()->query('SELECT * FROM events WHERE datum >= CURDATE() ORDER BY datum, start_tijd IS NULL, start_tijd LIMIT 4')->fetchAll();
+$nieuws = db()->query('SELECT * FROM news WHERE gepubliceerd = 1 ORDER BY datum DESC, id DESC LIMIT 3')->fetchAll();
 $photos = db()->query('SELECT p.*, a.titel AS album_titel FROM photos p JOIN albums a ON a.id = p.album_id ORDER BY p.created_at DESC, p.id DESC LIMIT 6')->fetchAll();
 $editie = setting('editie', '90');
 $start = setting('carnaval_start');
@@ -58,6 +59,18 @@ page_header('Home', 'home', '', '', array_map('event_schema', $upcoming));
         <p class="empty">Het nieuwe programma komt eraan. Hou deze pagina en onze Facebook in de gaten.</p>
     <?php endif; ?>
 </section>
+
+<?php if ($nieuws): ?>
+<section class="section section-nieuws">
+    <div class="section-head">
+        <h2>Nieuws</h2>
+        <a class="link-more" href="<?= e(url('nieuws.php')) ?>">Al het nieuws</a>
+    </div>
+    <div class="nieuws-lijst">
+        <?php foreach ($nieuws as $b) nieuws_kaart($b); ?>
+    </div>
+</section>
+<?php endif; ?>
 
 <section class="royal">
     <div class="royal-inner">

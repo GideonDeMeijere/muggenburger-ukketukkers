@@ -15,6 +15,8 @@ $stats = [
     'komend' => (int) db()->query('SELECT COUNT(*) FROM events WHERE datum >= CURDATE()')->fetchColumn(),
     'albums' => (int) db()->query('SELECT COUNT(*) FROM albums')->fetchColumn(),
     'fotos' => (int) db()->query('SELECT COUNT(*) FROM photos')->fetchColumn(),
+    'nieuws' => (int) db()->query('SELECT COUNT(*) FROM news WHERE gepubliceerd = 1')->fetchColumn(),
+    'sponsors' => (int) db()->query('SELECT COUNT(*) FROM sponsors')->fetchColumn(),
 ];
 $next = db()->query('SELECT * FROM events WHERE datum >= CURDATE() ORDER BY datum, start_tijd LIMIT 1')->fetch();
 
@@ -47,6 +49,16 @@ admin_header('Hoi ' . explode(' ', $user['naam'])[0] . '!', 'dashboard');
         <span class="card-label">foto's in <?= $stats['albums'] ?> <?= $stats['albums'] === 1 ? 'album' : 'albums' ?></span>
         <span class="card-action">Foto's toevoegen</span>
     </a>
+    <a class="card" href="nieuws.php">
+        <span class="card-number"><?= $stats['nieuws'] ?></span>
+        <span class="card-label"><?= $stats['nieuws'] === 1 ? 'nieuwsbericht' : 'nieuwsberichten' ?></span>
+        <span class="card-action">Nieuws schrijven</span>
+    </a>
+    <a class="card" href="sponsors.php">
+        <span class="card-number"><?= $stats['sponsors'] ?></span>
+        <span class="card-label">sponsors</span>
+        <span class="card-action">Sponsors beheren</span>
+    </a>
     <a class="card" href="teksten.php">
         <span class="card-number"><?= e(setting('editie')) ?>e</span>
         <span class="card-label">editie, start <?= e(nl_date(setting('carnaval_start', 'now'), 'short')) ?></span>
@@ -67,6 +79,8 @@ admin_header('Hoi ' . explode(' ', $user['naam'])[0] . '!', 'dashboard');
     <ul class="help-list">
         <li><strong>Planning:</strong> voeg activiteiten toe met datum, tijd en plek. Vink 'Uitlichten' aan voor de hoogtepunten. Die krijgen op de website een gele kaart.</li>
         <li><strong>Foto's:</strong> maak eerst een album aan (bijvoorbeeld 'Verlichte optocht 2027'). Daarna kun je meerdere foto's tegelijk uploaden. Grote foto's worden automatisch verkleind.</li>
+        <li><strong>Nieuws:</strong> schrijf een bericht met een titel, korte samenvatting en eventueel een foto. Vink 'Tonen op de website' uit om het eerst als concept te bewaren.</li>
+        <li><strong>Sponsors:</strong> upload het logo van een sponsor en vul hun website in. Het logo verschijnt op de sponsorpagina en onderaan elke pagina, en linkt naar hun website.</li>
         <li><strong>Teksten:</strong> pas de teksten op de voorpagina en Over ons aan, en de startdatum voor de aftelklok.</li>
         <li><strong>Beheerders:</strong> geef andere leden van de vereniging een eigen account.</li>
     </ul>

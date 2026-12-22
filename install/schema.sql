@@ -55,6 +55,29 @@ CREATE TABLE IF NOT EXISTS settings (
     waarde TEXT NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS news (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    titel VARCHAR(150) NOT NULL,
+    datum DATE NOT NULL,
+    inleiding VARCHAR(300) NOT NULL DEFAULT '',
+    tekst TEXT NULL,
+    foto VARCHAR(120) NULL,
+    thumb VARCHAR(140) NULL,
+    video_url VARCHAR(500) NOT NULL DEFAULT '',
+    gepubliceerd TINYINT(1) NOT NULL DEFAULT 1,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX (gepubliceerd, datum)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS sponsors (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    naam VARCHAR(150) NOT NULL,
+    website VARCHAR(255) NOT NULL DEFAULT '',
+    logo VARCHAR(140) NOT NULL,
+    volgorde SMALLINT NOT NULL DEFAULT 0,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- Startteksten (allemaal aan te passen via Beheer > Teksten)
 INSERT IGNORE INTO settings (sleutel, waarde) VALUES
 ('editie', '90'),
@@ -74,6 +97,8 @@ INSERT IGNORE INTO settings (sleutel, waarde) VALUES
 ('facebook', 'https://www.facebook.com/cvmuggenburgerukketukkers/'),
 ('instagram', ''),
 ('onderhoud', '1'),
+('schema_versie', '3'),
+('sponsors_tekst', 'Zonder sponsors geen carnaval in Muggenburg. Deze bedrijven en ondernemers steunen de Muggenburger Ukketukkers. Klik op een logo om naar hun website te gaan.'),
 ('onderhoud_tekst', 'De website van de Muggenburger Ukketukkers krijgt een opknapbeurt. We bouwen de wagen nog even af, kom snel terug!');
 
 -- Voorbeeldprogramma carnaval 2027 (gebaseerd op het vaste programma; controleer de tijden)

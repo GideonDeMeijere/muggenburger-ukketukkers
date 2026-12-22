@@ -90,3 +90,72 @@ function delete_photo_files(array $photo): void
         }
     }
 }
+
+/**
+ * Verwerk een sponsorlogo: controleer het bestand, behoud transparantie en
+ * verklein naar maximaal 600 x 300 pixels. Geeft het pad binnen uploads/ terug.
+ *
+ * @throws RuntimeException met een melding voor de beheerder
+ */
+function process_logo_upload(string $tmpPath, int $error, int $size, string $originalName): string
+{
+    if ($error === UPLOAD_ERR_NO_FILE) {
+        throw new RuntimeException('Kies een logo om te uploaden.');
+    }
+    if ($error === UPLOAD_ERR_INI_SIZE || $error === UPLOAD_ERR_FORM_SIZE || $size > MAX_UPLOAD_BYTES) {
+        throw new RuntimeException("$originalName is te groot. Maximaal 15 MB.");
+    }
+    if ($error !== UPLOAD_ERR_OK || !is_uploaded_file($tmpPath)) {
+        throw new RuntimeException("$originalName kon niet worden geüpload. Probeer het opnieuw.");
+    }
+    $mime = (new finfo(FILEINFO_MIME_TYPE))->file($tmpPath);
+    $lezers = ['image/jpeg' => 'imagecreatefromjpeg', 'image/png' => 'imagecreatefrompng', 'image/webp' => 'imagecreatefromwebp', 'image/gif' => 'imagecreatefromgif'];
+    if (!isset($lezers[$mime]) || @getimagesize($tmpPath) === false) {
+        throw new RuntimeException("$originalName is geen JPG-, PNG-, WebP- of GIF-afbeelding. Heb je een SVG- of PDF-logo? Sla het dan eerst op als PNG.");
+    }
+    @ini_set('memory_limit', '512M');
+    $src = @$lezers[$mime]($tmpPath);
+    if (!$src) {
+        throw new RuntimeException("$originalName kon niet worden gelezen. Is het bestand beschadigd?");
+    }
+    if (!imageistruecolor($src)) {
+        imagepalettetotruecolor($src);
+    }
+
+    $w = imagesx($src);
+    $h = imagesy($src);
+    $scale = min(1, 600 / $w, 300 / $h);
+    $nw = max(1, (int) round($w * $scale));
+    $nh = max(1, (int) round($h * $scale));
+    $dst = imagecreatetruecolor($nw, $nh);
+    imagealphablending($dst, false);
+    imagesavealpha($dst, true);
+    imagefill($dst, 0, 0, imagecolorallocatealpha($dst, 0, 0, 0, 127));
+    imagecopyresampled($dst, $src, 0, 0, 0, 0, $nw, $nh, $w, $h);
+    imagedestroy($src);
+
+    $map = UPLOAD_DIR . '/logos';
+    if (!is_dir($map) && !@mkdir($map, 0755, true)) {
+        imagedestroy($dst);
+        throw new RuntimeException('De map uploads/logos kon niet worden gemaakt. Is de map uploads schrijfbaar?');
+    }
+    $naam = 'logos/' . bin2hex(random_bytes(10)) . '.png';
+    $ok = imagepng($dst, UPLOAD_DIR . '/' . $naam, 9);
+    imagedestroy($dst);
+    if (!$ok) {
+        throw new RuntimeException('Het logo kon niet worden opgeslagen. Is de map uploads schrijfbaar?');
+    }
+    return $naam;
+}
+
+function delete_upload(?string $pad): void
+{
+    if ($pad === null || $pad === '') {
+        return;
+    }
+    $map = dirname($pad);
+    $bestand = UPLOAD_DIR . '/' . ($map === '.' ? '' : basename($map) . '/') . basename($pad);
+    if (is_file($bestand)) {
+        @unlink($bestand);
+    }
+}

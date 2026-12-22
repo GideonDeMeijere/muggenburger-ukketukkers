@@ -137,3 +137,27 @@ form.form > fieldset.panel { display: grid; gap: 1rem; margin: 0; }
 
 .maintenance-panel { border-width: 2px; }
 .maintenance-panel.is-on { border-color: var(--rood); background: #FFF1F1; }
+
+/* Sponsorlogo's en nieuwsfoto's in het beheer */
+.row-logo {
+    align-self: center;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+}
+.row-logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.logo-huidig { margin: 0; }
+.logo-huidig img {
+    display: block;
+    max-width: 220px;
+    max-height: 120px;
+    padding: 8px;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+}

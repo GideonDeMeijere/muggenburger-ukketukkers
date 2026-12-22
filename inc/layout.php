@@ -3,6 +3,9 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
 require_once __DIR__ . '/onderhoud.php';
+require_once __DIR__ . '/schema_upgrade.php';
+
+upgrade_schema();
 
 /** De mascotte: een mug met narrenkap. */
 function mascot_svg(string $class = 'mascot'): string
@@ -58,6 +61,8 @@ function page_header(string $title, string $active = '', string $description = '
         'home' => ['index.php', 'Home'],
         'planning' => ['planning.php', 'Planning'],
         'fotos' => ['fotos.php', "Foto's"],
+        'nieuws' => ['nieuws.php', 'Nieuws'],
+        'sponsors' => ['sponsors.php', 'Sponsors'],
         'over' => ['over-ons.php', 'Over ons'],
     ];
     $fullTitle = $active === 'home' ? 'C.V. Muggenburger Ukketukkers – carnaval in Schagen' : $title . ' – Muggenburger Ukketukkers';
@@ -87,7 +92,7 @@ function page_header(string $title, string $active = '', string $description = '
 <meta name="theme-color" content="#D7141A">
 <link rel="icon" href="<?= e(url('assets/img/favicon.svg')) ?>" type="image/svg+xml">
 <link rel="preload" href="<?= e(url('assets/fonts/bagel-fat-one-latin.woff2')) ?>" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="<?= e(url('assets/css/style.css')) ?>?v=11">
+<link rel="stylesheet" href="<?= e(url('assets/css/style.css')) ?>?v=12">
 <script src="<?= e(url('assets/js/main.js')) ?>?v=7" defer></script>
 </head>
 <body class="page-<?= e($active) ?>">
@@ -116,8 +121,17 @@ function page_footer(): void
     $facebook = setting('facebook');
     $instagram = setting('instagram');
     $email = setting('email');
+    $sponsors = db()->query('SELECT * FROM sponsors ORDER BY volgorde, naam')->fetchAll();
     ?>
 </main>
+<?php if ($sponsors): ?>
+<section class="sponsorbalk" aria-labelledby="sponsorbalk-kop">
+    <h2 id="sponsorbalk-kop" class="sponsorbalk-kop">Met dank aan <a href="<?= e(url('sponsors.php')) ?>">onze sponsors</a></h2>
+    <div class="sponsorbalk-logos">
+        <?php foreach ($sponsors as $s) sponsor_logo($s, 'sponsorbalk-logo'); ?>
+    </div>
+</section>
+<?php endif; ?>
 <footer class="site-footer">
     <div class="ruit-band" aria-hidden="true"></div>
     <div class="footer-inner">
@@ -182,6 +196,88 @@ function event_schema(array $event): array
         $item['description'] = $event['omschrijving'];
     }
     return $item;
+}
+
+/** Een sponsorlogo, met een link naar de website van de sponsor als die er is. */
+function sponsor_logo(array $s, string $klasse, bool $metNaam = false): void
+{
+    $img = '<img src="' . e(url('uploads/' . $s['logo'])) . '" alt="' . e($s['naam']) . '" loading="lazy">'
+        . ($metNaam ? '<span class="sponsor-naam" aria-hidden="true">' . e($s['naam']) . '</span>' : '');
+    if ($s['website'] !== '') {
+        echo '<a class="' . e($klasse) . '" href="' . e($s['website']) . '" target="_blank" rel="noopener sponsored" title="' . e($s['naam']) . '">' . $img . '</a>';
+    } else {
+        echo '<span class="' . e($klasse) . '" title="' . e($s['naam']) . '">' . $img . '</span>';
+    }
+}
+
+/**
+ * Zet een videolink om naar iets dat we kunnen tonen:
+ * YouTube en Vimeo als ingebouwde speler, andere sites als link.
+ */
+function video_info(string $link): ?array
+{
+    $link = trim($link);
+    if ($link === '' || filter_var($link, FILTER_VALIDATE_URL) === false || !preg_match('~^https?://~i', $link)) {
+        return null;
+    }
+    $host = strtolower(preg_replace('/^www\./i', '', (string) parse_url($link, PHP_URL_HOST)));
+    $pad = (string) parse_url($link, PHP_URL_PATH);
+    parse_str((string) parse_url($link, PHP_URL_QUERY), $query);
+
+    $youtubeId = null;
+    if ($host === 'youtu.be') {
+        $youtubeId = trim($pad, '/');
+    } elseif (in_array($host, ['youtube.com', 'm.youtube.com', 'youtube-nocookie.com'], true)) {
+        if (preg_match('~^/(?:embed|shorts|live|v)/([^/?#]+)~', $pad, $m)) {
+            $youtubeId = $m[1];
+        } elseif (isset($query['v']) && is_string($query['v'])) {
+            $youtubeId = $query['v'];
+        }
+    }
+    if ($youtubeId !== null && preg_match('/^[A-Za-z0-9_-]{6,20}$/', $youtubeId)) {
+        $start = isset($query['t']) && is_string($query['t']) ? (int) $query['t'] : 0;
+        return ['soort' => 'speler', 'src' => 'https://www.youtube-nocookie.com/embed/' . $youtubeId . ($start > 0 ? '?start=' . $start : ''), 'host' => 'YouTube', 'link' => $link];
+    }
+    if (in_array($host, ['vimeo.com', 'player.vimeo.com'], true) && preg_match('~/(?:video/)?(\d{5,12})~', $pad, $m)) {
+        return ['soort' => 'speler', 'src' => 'https://player.vimeo.com/video/' . $m[1] . '?dnt=1', 'host' => 'Vimeo', 'link' => $link];
+    }
+    return ['soort' => 'link', 'host' => $host, 'link' => $link];
+}
+
+/** Toon de video van een nieuwsbericht. */
+function nieuws_video(string $link, string $titel): void
+{
+    $video = video_info($link);
+    if ($video === null) {
+        return;
+    }
+    if ($video['soort'] === 'speler') {
+        echo '<div class="bericht-video"><iframe src="' . e($video['src']) . '" title="' . e('Video: ' . $titel) . '" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>';
+        return;
+    }
+    echo '<a class="bericht-videolink" href="' . e($video['link']) . '" target="_blank" rel="noopener">'
+        . '<span class="bericht-videolink-play" aria-hidden="true"></span>'
+        . '<span><strong>Bekijk de video</strong><br>op ' . e($video['host']) . '</span></a>';
+}
+
+/** Een kaart in het nieuwsoverzicht. */
+function nieuws_kaart(array $b): void
+{
+    $samenvatting = $b['inleiding'] !== '' ? $b['inleiding'] : kort(trim(preg_replace('/\s+/u', ' ', (string) $b['tekst'])), 160);
+    ?>
+    <a class="nieuws-kaart" href="<?= e(url('nieuws.php?id=' . (int) $b['id'])) ?>">
+        <span class="nieuws-beeld">
+            <?php if ($b['thumb']): ?>
+                <img src="<?= e(url('uploads/' . $b['thumb'])) ?>" alt="" loading="lazy">
+            <?php else: ?>
+                <?= mascot_svg('album-placeholder') ?>
+            <?php endif; ?>
+        </span>
+        <span class="nieuws-datum"><?= e(ucfirst(nl_date($b['datum']))) ?></span>
+        <span class="nieuws-titel"><?= e($b['titel']) ?><?= ($b['video_url'] ?? '') !== '' ? ' <span class="nieuws-videotag">video</span>' : '' ?></span>
+        <span class="nieuws-tekst"><?= e($samenvatting) ?></span>
+    </a>
+    <?php
 }
 
 /** Een tijdlijnregel voor een activiteit. */
