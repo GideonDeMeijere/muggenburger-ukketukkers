@@ -303,6 +303,53 @@
             return el;
         };
 
+        // Een houten "tok"-geluidje bij elke hamerslag, zelf opgewekt in de browser (geen bestand nodig)
+        var audioCtx = null, ruis = null;
+        var tokGeluid = function () {
+            var Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            try {
+                if (!audioCtx) {
+                    audioCtx = new Ctx();
+                    // Een korte ruisbuffer voor de "klap" van hout op hout
+                    ruis = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.2, audioCtx.sampleRate);
+                    var d = ruis.getChannelData(0);
+                    for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+                }
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                var nu = audioCtx.currentTime;
+                var uit = audioCtx.createGain();
+                uit.gain.value = 0.35;
+                uit.connect(audioCtx.destination);
+
+                // Lage "bonk": toon die snel in toonhoogte zakt
+                var toon = audioCtx.createOscillator();
+                toon.type = 'triangle';
+                var basis = 150 + Math.random() * 40; // kleine variatie per slag
+                toon.frequency.setValueAtTime(basis, nu);
+                toon.frequency.exponentialRampToValueAtTime(55, nu + 0.09);
+                var g1 = audioCtx.createGain();
+                g1.gain.setValueAtTime(1, nu);
+                g1.gain.exponentialRampToValueAtTime(0.001, nu + 0.12);
+                toon.connect(g1).connect(uit);
+                toon.start(nu);
+                toon.stop(nu + 0.13);
+
+                // Korte "tik": gefilterde ruis als aanslag
+                var bron = audioCtx.createBufferSource();
+                bron.buffer = ruis;
+                var filter = audioCtx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.value = 1800;
+                var g2 = audioCtx.createGain();
+                g2.gain.setValueAtTime(0.7, nu);
+                g2.gain.exponentialRampToValueAtTime(0.001, nu + 0.05);
+                bron.connect(filter).connect(g2).connect(uit);
+                bron.start(nu);
+                bron.stop(nu + 0.06);
+            } catch (e) { /* geluid is mooi meegenomen, maar nooit een blokkade */ }
+        };
+
         // Hamer, "TOK!" en spaanders op de bovenkant van het nieuwe onderdeel
         var timmer = function (els) {
             if (reduceMotion || !els.length) return;
@@ -332,7 +379,7 @@
         var toon = function (n, metHamer) {
             var els = Array.prototype.slice.call(onderdelen(n));
             els.forEach(function (el) { el.classList.add('is-gebouwd'); });
-            if (metHamer) timmer(els);
+            if (metHamer) { tokGeluid(); timmer(els); }
         };
 
         var opnieuw = function () {

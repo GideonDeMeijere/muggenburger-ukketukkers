@@ -77,7 +77,7 @@ function onderhoud_kop(string $titel, string $bodyKlasse = 'page-onderhoud'): vo
 <meta name="theme-color" content="#D7141A">
 <link rel="icon" href="<?= e(url('assets/img/favicon.svg')) ?>" type="image/svg+xml">
 <link rel="stylesheet" href="<?= e(url('assets/css/style.css')) ?>?v=21">
-<script src="<?= e(url('assets/js/main.js')) ?>?v=11" defer></script>
+<script src="<?= e(url('assets/js/main.js')) ?>?v=12" defer></script>
 </head>
 <body class="<?= e($bodyKlasse) ?>">
 <?php

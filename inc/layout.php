@@ -100,7 +100,7 @@ function page_header(string $title, string $active = '', string $description = '
 <link rel="icon" href="<?= e(url('assets/img/favicon.svg')) ?>" type="image/svg+xml">
 <link rel="preload" href="<?= e(url('assets/fonts/bagel-fat-one-latin.woff2')) ?>" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="<?= e(url('assets/css/style.css')) ?>?v=21">
-<script src="<?= e(url('assets/js/main.js')) ?>?v=11" defer></script>
+<script src="<?= e(url('assets/js/main.js')) ?>?v=12" defer></script>
 </head>
 <body class="page-<?= e($active) ?>">
 <a class="skip-link" href="#inhoud">Direct naar de inhoud</a>
