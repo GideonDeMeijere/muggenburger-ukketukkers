@@ -49,7 +49,11 @@ function attempt_login(string $email, string $password): bool
     $stmt->execute([mb_strtolower(trim($email))]);
     $row = $stmt->fetch();
 
-    if ($row && password_verify($password, $row['password_hash'])) {
+    // Altijd een wachtwoord controleren, ook bij een onbekend e-mailadres, zodat de
+    // reactietijd niet verraadt welke e-mailadressen een account hebben.
+    $hash = $row['password_hash'] ?? '$2y$10$abcdefghijklmnopqrstuuK7oA3CzjE8x1yQEo3mQzm6Yf0r8b1Wq';
+    $klopt = password_verify($password, $hash);
+    if ($row && $klopt) {
         if (password_needs_rehash($row['password_hash'], PASSWORD_DEFAULT)) {
             db()->prepare('UPDATE users SET password_hash = ? WHERE id = ?')
                 ->execute([password_hash($password, PASSWORD_DEFAULT), $row['id']]);

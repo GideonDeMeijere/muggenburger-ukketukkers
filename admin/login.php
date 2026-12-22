@@ -7,11 +7,14 @@ if (current_user()) {
 }
 
 $error = '';
+// Alleen gewone tekst accepteren (geen lijsten of andere rare invoer)
+$email = is_string($_POST['email'] ?? null) ? $_POST['email'] : '';
+$wachtwoord = is_string($_POST['wachtwoord'] ?? null) ? $_POST['wachtwoord'] : '';
 if (is_post()) {
     csrf_check();
     if (too_many_attempts()) {
         $error = 'Te veel mislukte pogingen. Wacht een kwartier en probeer het dan opnieuw.';
-    } elseif (attempt_login((string) ($_POST['email'] ?? ''), (string) ($_POST['wachtwoord'] ?? ''))) {
+    } elseif (attempt_login($email, $wachtwoord)) {
         redirect(url('admin/index.php'));
     } else {
         $error = 'Dit e-mailadres en wachtwoord horen niet bij elkaar. Probeer het opnieuw.';
@@ -35,7 +38,7 @@ header('X-Robots-Tag: noindex');
     <?php if ($error): ?><p class="alert alert-error" role="alert"><?= e($error) ?></p><?php endif; ?>
     <form method="post" class="form">
         <?= csrf_field() ?>
-        <label>E-mailadres <input type="email" name="email" autocomplete="username" value="<?= e($_POST['email'] ?? '') ?>" required autofocus></label>
+        <label>E-mailadres <input type="email" name="email" autocomplete="username" value="<?= e($email) ?>" required autofocus></label>
         <label>Wachtwoord <input type="password" name="wachtwoord" autocomplete="current-password" required></label>
         <button class="btn">Inloggen</button>
     </form>

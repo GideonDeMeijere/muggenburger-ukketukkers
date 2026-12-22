@@ -4,6 +4,7 @@ require_once __DIR__ . '/inc/layout.php';
 require_once __DIR__ . '/inc/stoet.php';
 
 http_response_code(404);
+header('Status: 404 Not Found'); // LiteSpeed geeft bij ErrorDocument anders soms 200
 
 // Tijdens onderhoud: een 404 in de stijl van de onderhoudspagina
 if (maintenance_on() && !visitor_is_admin()) {
