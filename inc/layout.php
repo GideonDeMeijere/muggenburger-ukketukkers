@@ -55,6 +55,7 @@ function page_header(string $title, string $active = '', string $description = '
         'logo' => site_url('assets/img/favicon.svg'),
         'image' => $deelplaatje,
         'address' => ['@type' => 'PostalAddress', 'addressLocality' => 'Schagen', 'addressCountry' => 'NL'],
+        'areaServed' => ['@type' => 'City', 'name' => 'Schagen'],
         'sameAs' => array_values(array_filter([setting('facebook'), setting('instagram')])),
     ];
     if (setting('email') !== '') {
