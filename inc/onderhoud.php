@@ -58,7 +58,7 @@ function maintenance_gate(): void
         <?php if ($facebook || $instagram): ?>
             <p class="hero-actions">
                 <?php if ($instagram): ?><a class="btn" href="<?= e($instagram) ?>" rel="noopener">Volg ons op Instagram</a><?php endif; ?>
-                <?php if ($facebook): ?><a class="btn<?= $instagram ? ' btn-ghost' : '' ?>" href="<?= e($facebook) ?>" rel="noopener">Volg ons op Facebook</a><?php endif; ?>
+                <?php if ($facebook): ?><a class="btn" href="<?= e($facebook) ?>" rel="noopener">Volg ons op Facebook</a><?php endif; ?>
             </p>
         <?php endif; ?>
     </div>
