@@ -13,10 +13,6 @@ if ($id > 0) {
         $samenvatting = $bericht['inleiding'] !== ''
             ? $bericht['inleiding']
             : kort(trim(preg_replace('/\s+/u', ' ', (string) $bericht['tekst'])), 155);
-        $stmt = db()->prepare('SELECT id, titel, datum FROM news WHERE gepubliceerd = 1 AND id <> ? ORDER BY datum DESC, id DESC LIMIT 3');
-        $stmt->execute([$id]);
-        $ander = $stmt->fetchAll();
-        $binnenkort = db()->query('SELECT * FROM events WHERE datum >= CURDATE() ORDER BY datum, start_tijd IS NULL, start_tijd LIMIT 3')->fetchAll();
         $schema = [[
             '@context' => 'https://schema.org',
             '@type' => 'NewsArticle',
@@ -34,47 +30,19 @@ if ($id > 0) {
             <h1><?= e($bericht['titel']) ?></h1>
             <p class="bericht-datum"><time datetime="<?= e($bericht['datum']) ?>"><?= e(ucfirst(nl_date($bericht['datum']))) ?></time></p>
         </section>
-        <div class="section bericht">
-            <article class="bericht-kolom">
+        <article class="section bericht<?= $bericht['foto'] ? ' met-foto' : '' ?>">
             <?php if ($bericht['foto']): ?>
                 <img class="bericht-foto" src="<?= e(url('uploads/' . $bericht['foto'])) ?>" alt="">
             <?php endif; ?>
-            <div class="prose">
-                <?php if ($bericht['inleiding'] !== ''): ?><p class="bericht-inleiding"><?= e($bericht['inleiding']) ?></p><?php endif; ?>
-                <?php nieuws_video((string) $bericht['video_url'], $bericht['titel']); ?>
-                <?= paragraphs($bericht['tekst']) ?>
+            <div class="bericht-kolom">
+                <div class="prose">
+                    <?php if ($bericht['inleiding'] !== ''): ?><p class="bericht-inleiding"><?= e($bericht['inleiding']) ?></p><?php endif; ?>
+                    <?php nieuws_video((string) $bericht['video_url'], $bericht['titel']); ?>
+                    <?= paragraphs($bericht['tekst']) ?>
+                </div>
+                <p class="bericht-terug"><a class="btn" href="<?= e(url('nieuws.php')) ?>">Al het nieuws</a></p>
             </div>
-            <p class="bericht-terug"><a class="btn" href="<?= e(url('nieuws.php')) ?>">Al het nieuws</a></p>
-            </article>
-            <?php if ($binnenkort || $ander): ?>
-            <aside class="bericht-zij">
-                <?php if ($binnenkort): ?>
-                <section class="fact-card">
-                    <h2>Binnenkort</h2>
-                    <ul class="zij-agenda">
-                        <?php foreach ($binnenkort as $event): ?>
-                            <li>
-                                <p class="upcoming-date"><span class="upcoming-day"><?= e(date('j', strtotime($event['datum']))) ?></span><?= e(nl_month_short($event['datum'])) ?></p>
-                                <p><strong><?= e($event['titel']) ?></strong><?php if ($event['start_tijd']): ?><br><?= e(substr($event['start_tijd'], 0, 5)) ?> uur<?php endif; ?></p>
-                            </li>
-                        <?php endforeach; ?>
-                    </ul>
-                    <p class="zij-knop"><a class="btn btn-red" href="<?= e(url('planning.php')) ?>">Het hele programma</a></p>
-                </section>
-                <?php endif; ?>
-                <?php if ($ander): ?>
-                <section class="zij-nieuws">
-                    <h2>Ander nieuws</h2>
-                    <ul>
-                        <?php foreach ($ander as $b): ?>
-                            <li><a href="<?= e(url('nieuws.php?id=' . (int) $b['id'])) ?>"><?= e($b['titel']) ?></a><span><?= e(ucfirst(nl_date($b['datum']))) ?></span></li>
-                        <?php endforeach; ?>
-                    </ul>
-                </section>
-                <?php endif; ?>
-            </aside>
-            <?php endif; ?>
-        </div>
+        </article>
         <?php
         page_footer();
         exit;
