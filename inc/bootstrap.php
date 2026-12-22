@@ -81,11 +81,49 @@ function paragraphs(?string $text): string
     $blocks = preg_split("/\R{2,}/", trim((string) $text)) ?: [];
     $out = '';
     foreach ($blocks as $block) {
-        if ($block !== '') {
-            $out .= '<p>' . nl2br(e($block)) . '</p>';
+        if ($block === '') {
+            continue;
+        }
+        // Regels die met "- ", "* " of "• " beginnen worden een opsomming
+        $regels = preg_split('/\R/', $block) ?: [];
+        $tekst = [];
+        $lijst = [];
+        foreach ($regels as $regel) {
+            if (preg_match('/^\s*(?:[-*•])\s+(.+)$/u', $regel, $m)) {
+                $lijst[] = '<li>' . auto_links(e(trim($m[1]))) . '</li>';
+                continue;
+            }
+            if ($lijst) {
+                $out .= ($tekst ? '<p>' . implode('<br>', $tekst) . '</p>' : '') . '<ul>' . implode('', $lijst) . '</ul>';
+                $tekst = [];
+                $lijst = [];
+            }
+            $tekst[] = auto_links(e($regel));
+        }
+        if ($tekst) {
+            $out .= '<p>' . implode('<br>', $tekst) . '</p>';
+        }
+        if ($lijst) {
+            $out .= '<ul>' . implode('', $lijst) . '</ul>';
         }
     }
     return $out;
+}
+
+/** Maak webadressen in (al ontsnapte) tekst klikbaar, ook zonder https:// ervoor. */
+function auto_links(string $html): string
+{
+    return preg_replace_callback(
+        '~(?<![\w@/.])((?:https?://)?(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+(?:nl|com|org|net|eu|be|de|info|tv)(?::\d+)?(?:/[^\s<]*)?)~i',
+        function (array $m): string {
+            $link = rtrim($m[1], '.,;:!?)');
+            $rest = substr($m[1], strlen($link));
+            $href = preg_match('~^https?://~i', $link) ? $link : 'https://' . $link;
+            $eigen = stripos($link, 'muggenburgerukketukkers') !== false;
+            return '<a href="' . $href . '"' . ($eigen ? '' : ' target="_blank" rel="noopener"') . '>' . $link . '</a>' . $rest;
+        },
+        $html
+    ) ?? $html;
 }
 
 function setting(string $key, string $default = ''): string

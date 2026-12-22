@@ -25,12 +25,13 @@ if ($id > 0) {
         ]];
         page_header($bericht['titel'], 'nieuws', $samenvatting, 'nieuws.php?id=' . (int) $bericht['id'], $schema);
         ?>
-        <section class="page-hero">
+        <section class="page-hero bericht-kop">
             <p class="crumb"><a href="<?= e(url('nieuws.php')) ?>">Al het nieuws</a></p>
             <h1><?= e($bericht['titel']) ?></h1>
             <p class="bericht-datum"><time datetime="<?= e($bericht['datum']) ?>"><?= e(ucfirst(nl_date($bericht['datum']))) ?></time></p>
         </section>
         <article class="section bericht">
+            <div class="bericht-kolom">
             <?php if ($bericht['foto']): ?>
                 <img class="bericht-foto" src="<?= e(url('uploads/' . $bericht['foto'])) ?>" alt="">
             <?php endif; ?>
@@ -39,7 +40,8 @@ if ($id > 0) {
                 <?php nieuws_video((string) $bericht['video_url'], $bericht['titel']); ?>
                 <?= paragraphs($bericht['tekst']) ?>
             </div>
-            <p><a class="btn" href="<?= e(url('nieuws.php')) ?>">Meer nieuws</a></p>
+            <p class="bericht-terug"><a class="btn" href="<?= e(url('nieuws.php')) ?>">Meer nieuws</a></p>
+            </div>
         </article>
         <?php
         page_footer();

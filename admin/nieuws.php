@@ -110,7 +110,7 @@ admin_header('Nieuws', 'nieuws');
             <label>Titel <input name="titel" maxlength="150" value="<?= e($form['titel']) ?>" required placeholder="Bijv. Desi de Eerste opent carnaval 2027"></label>
             <label>Datum <input type="date" name="datum" value="<?= e($form['datum']) ?>" required></label>
             <label>Korte samenvatting <span class="optional">(staat in het overzicht, max. 300 tekens)</span> <textarea name="inleiding" rows="2" maxlength="300"><?= e($form['inleiding']) ?></textarea></label>
-            <label>Tekst <span class="optional">(laat een witregel tussen alinea's)</span> <textarea name="tekst" rows="9"><?= e($form['tekst']) ?></textarea></label>
+            <label>Tekst <span class="optional">(witregel tussen alinea's; begin een regel met - voor een opsomming)</span> <textarea name="tekst" rows="9"><?= e($form['tekst']) ?></textarea></label>
             <label>Link naar video <span class="optional">(mag leeg)</span> <input name="video_url" maxlength="500" value="<?= e($form['video_url']) ?>" inputmode="url" placeholder="https://www.youtube.com/watch?v=..."></label>
             <p class="muted">Een link van YouTube of Vimeo wordt een videospeler in het bericht. Een link naar een andere site, zoals NH Nieuws, wordt een knop naar die video.</p>
             <?php if ($editing && $form['thumb']): ?>
