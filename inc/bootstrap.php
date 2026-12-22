@@ -10,6 +10,21 @@ define('ROOT', dirname(__DIR__));
 define('UPLOAD_DIR', ROOT . '/uploads');
 
 date_default_timezone_set('Europe/Amsterdam');
+
+/* Beveiligingsheaders voor elke PHP-pagina */
+if (PHP_SAPI !== 'cli' && !headers_sent()) {
+    header_remove('X-Powered-By');
+    header('X-Content-Type-Options: nosniff');
+    header('X-Frame-Options: SAMEORIGIN');
+    header('Referrer-Policy: strict-origin-when-cross-origin');
+    header('Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()');
+    header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; "
+        . "frame-src https://www.youtube-nocookie.com https://player.vimeo.com; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'");
+    $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+    if ($isHttps) {
+        header('Strict-Transport-Security: max-age=31536000');
+    }
+}
 mb_internal_encoding('UTF-8');
 
 $configFile = ROOT . '/config.local.php';

@@ -32,6 +32,10 @@ function is_installed(): bool
 if (config('db_name') !== null) {
     $step = is_installed() ? 'done' : 'admin';
 }
+// Al geïnstalleerd: de installatiepagina is dicht en verwijst naar het beheer.
+if ($step === 'done') {
+    redirect('../admin/login.php');
+}
 
 if (is_post()) {
     csrf_check();
