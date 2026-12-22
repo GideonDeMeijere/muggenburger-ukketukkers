@@ -7,7 +7,7 @@ require_once __DIR__ . '/bootstrap.php';
  * Brengt een bestaande database bij met nieuwe tabellen, zodat de site na een
  * update niet opnieuw geïnstalleerd hoeft te worden. Draait één keer per versie.
  */
-const SCHEMA_VERSIE = 3;
+const SCHEMA_VERSIE = 4;
 
 function upgrade_schema(): void
 {
@@ -50,5 +50,9 @@ function upgrade_schema(): void
 
     db()->prepare("INSERT IGNORE INTO settings (sleutel, waarde) VALUES ('sponsors_tekst', ?)")
         ->execute(['Zonder sponsors geen carnaval in Muggenburg. Deze bedrijven en ondernemers steunen de Muggenburger Ukketukkers. Klik op een logo om naar hun website te gaan.']);
+    // Versie 4: het algemene e-mailadres van de vereniging (alleen als er nog niets staat)
+    if (trim((string) setting('email', '')) === '') {
+        save_setting('email', 'info@cvmuggenburgerukketukkers.nl');
+    }
     save_setting('schema_versie', (string) SCHEMA_VERSIE);
 }

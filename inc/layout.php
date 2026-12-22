@@ -57,6 +57,9 @@ function page_header(string $title, string $active = '', string $description = '
         'address' => ['@type' => 'PostalAddress', 'addressLocality' => 'Schagen', 'addressCountry' => 'NL'],
         'sameAs' => array_values(array_filter([setting('facebook'), setting('instagram')])),
     ];
+    if (setting('email') !== '') {
+        $schema[count($schema) - 1]['email'] = setting('email');
+    }
     $nav = [
         'home' => ['index.php', 'Home'],
         'planning' => ['planning.php', 'Planning'],
@@ -145,7 +148,7 @@ function page_footer(): void
             <p><?= nl2br(e(setting('adres'))) ?></p>
         </div>
         <div>
-            <h2 class="footer-heading">Volg ons</h2>
+            <h2 class="footer-heading">Contact</h2>
             <ul class="footer-links">
                 <?php if ($facebook): ?><li><a href="<?= e($facebook) ?>" rel="noopener" target="_blank">Facebook</a></li><?php endif; ?>
                 <?php if ($instagram): ?><li><a href="<?= e($instagram) ?>" rel="noopener" target="_blank">Instagram</a></li><?php endif; ?>

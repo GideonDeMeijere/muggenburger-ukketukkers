@@ -93,11 +93,11 @@ INSERT IGNORE INTO settings (sleutel, waarde) VALUES
 ('over_samen', 'We vieren carnaval samen met de andere verenigingen in de gemeente Schagen. Op zondag trekken we naar de optochten van de Bessenpappers in Warmenhuizen en de Kluivers in Waarland. Op dinsdagavond lopen alle verenigingen mee in de verlichte optocht door het centrum van Schagen.'),
 ('planning_notitie', 'Het programma is onder voorbehoud. Tijden kunnen nog veranderen, dus kijk vlak voor carnaval nog even op deze pagina.'),
 ('adres', 'De Gevel\nMarkt 3\n1741 BS Schagen'),
-('email', ''),
+('email', 'info@cvmuggenburgerukketukkers.nl'),
 ('facebook', 'https://www.facebook.com/cvmuggenburgerukketukkers/'),
 ('instagram', ''),
 ('onderhoud', '1'),
-('schema_versie', '3'),
+('schema_versie', '4'),
 ('sponsors_tekst', 'Zonder sponsors geen carnaval in Muggenburg. Deze bedrijven en ondernemers steunen de Muggenburger Ukketukkers. Klik op een logo om naar hun website te gaan.'),
 ('onderhoud_tekst', 'De website van de Muggenburger Ukketukkers krijgt een opknapbeurt. We bouwen de wagen nog even af, kom snel terug!');
 
