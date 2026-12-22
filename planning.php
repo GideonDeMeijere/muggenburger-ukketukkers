@@ -10,9 +10,17 @@ $days = [];
 foreach (db()->query($sql) as $event) {
     $days[$event['datum']][] = $event;
 }
+$schema = [];
+if (!$archive) {
+    foreach ($days as $events) {
+        foreach ($events as $event) {
+            $schema[] = event_schema($event);
+        }
+    }
+}
 $hasPast = (bool) db()->query('SELECT 1 FROM events WHERE datum < CURDATE() LIMIT 1')->fetchColumn();
 
-page_header($archive ? 'Eerdere activiteiten' : 'Planning', 'planning', 'Het carnavalsprogramma van de Muggenburger Ukketukkers in Schagen, dag voor dag.');
+page_header($archive ? 'Eerdere activiteiten' : 'Planning', 'planning', 'Het carnavalsprogramma van de Muggenburger Ukketukkers in Schagen, dag voor dag.', $archive ? 'planning.php?archief' : 'planning.php', $schema);
 ?>
 <section class="page-hero">
     <h1><?= $archive ? 'Eerdere activiteiten' : 'Het programma' ?></h1>

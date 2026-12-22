@@ -2,7 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__ . '/inc/layout.php';
 
-page_header('Over ons', 'over', 'Wie zijn de Muggenburger Ukketukkers? De oudste carnavalsvereniging boven het IJ, uit Schagen.');
+page_header('Over ons', 'over', 'Wie zijn de Muggenburger Ukketukkers? De oudste carnavalsvereniging boven het IJ, uit Schagen.', 'over-ons.php');
 ?>
 <section class="page-hero">
     <h1>Over de Ukketukkers</h1>

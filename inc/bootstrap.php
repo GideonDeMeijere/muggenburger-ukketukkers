@@ -39,6 +39,31 @@ function db(): PDO
     return $pdo;
 }
 
+/**
+ * Volledige URL voor zoekmachines en deelknoppen, altijd op https en zonder www.
+ * Stel 'site_url' in config.local.php in om dit te overschrijven.
+ */
+function site_url(string $path = ''): string
+{
+    $base = (string) config('site_url', '');
+    if ($base === '') {
+        $host = preg_replace('/^www\./i', '', (string) ($_SERVER['HTTP_HOST'] ?? 'localhost'));
+        $local = preg_match('/^(localhost|127\.0\.0\.1)(:\d+)?$/', $host) === 1;
+        $base = ($local ? 'http://' : 'https://') . $host . rtrim((string) config('base_url', ''), '/');
+    }
+    return rtrim($base, '/') . '/' . ltrim($path, '/');
+}
+
+/** Kort een tekst in tot hooguit $max tekens (veilig voor UTF-8, ook zonder mbstring). */
+function kort(string $tekst, int $max): string
+{
+    if (preg_match_all('/./su', $tekst) <= $max) {
+        return $tekst;
+    }
+    preg_match('/^.{0,' . ($max - 1) . '}/su', $tekst, $m);
+    return rtrim($m[0]) . '…';
+}
+
 /** Bouw een URL relatief aan de hoofdmap van de site. */
 function url(string $path = ''): string
 {

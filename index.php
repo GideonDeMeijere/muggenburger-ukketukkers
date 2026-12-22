@@ -9,7 +9,7 @@ $editie = setting('editie', '90');
 $start = setting('carnaval_start');
 $eind = setting('carnaval_eind');
 
-page_header('Home', 'home');
+page_header('Home', 'home', '', '', array_map('event_schema', $upcoming));
 ?>
 <section class="hero">
     <h1 class="hero-title"><span>Muggenburger</span> <span>Ukketukkers</span></h1>

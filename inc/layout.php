@@ -36,9 +36,24 @@ function mascot_svg(string $class = 'mascot'): string
 SVG;
 }
 
-function page_header(string $title, string $active = '', string $description = ''): void
+function page_header(string $title, string $active = '', string $description = '', string $canonical = '', array $schema = []): void
 {
     maintenance_gate();
+    $canonical = site_url($canonical);
+    $deelplaatje = site_url('assets/img/deelplaatje.png');
+    $schema[] = [
+        '@context' => 'https://schema.org',
+        '@type' => 'Organization',
+        '@id' => site_url('#vereniging'),
+        'name' => 'C.V. Muggenburger Ukketukkers',
+        'alternateName' => 'Muggenburger Ukketukkers',
+        'description' => 'De oudste carnavalsvereniging boven het IJ, uit Schagen (tijdens carnaval: Muggenburg).',
+        'url' => site_url(),
+        'logo' => site_url('assets/img/favicon.svg'),
+        'image' => $deelplaatje,
+        'address' => ['@type' => 'PostalAddress', 'addressLocality' => 'Schagen', 'addressCountry' => 'NL'],
+        'sameAs' => array_values(array_filter([setting('facebook'), setting('instagram')])),
+    ];
     $nav = [
         'home' => ['index.php', 'Home'],
         'planning' => ['planning.php', 'Planning'],
@@ -54,8 +69,21 @@ function page_header(string $title, string $active = '', string $description = '
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= e($fullTitle) ?></title>
 <meta name="description" content="<?= e($description) ?>">
+<link rel="canonical" href="<?= e($canonical) ?>">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="nl_NL">
+<meta property="og:site_name" content="Muggenburger Ukketukkers">
+<meta property="og:url" content="<?= e($canonical) ?>">
 <meta property="og:title" content="<?= e($fullTitle) ?>">
 <meta property="og:description" content="<?= e($description) ?>">
+<meta property="og:image" content="<?= e($deelplaatje) ?>">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="De hoofdwagen van de Muggenburger Ukketukkers">
+<meta name="twitter:card" content="summary_large_image">
+<?php foreach ($schema as $item): ?>
+<script type="application/ld+json"><?= json_encode($item, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
+<?php endforeach; ?>
 <meta name="theme-color" content="#D7141A">
 <link rel="icon" href="<?= e(url('assets/img/favicon.svg')) ?>" type="image/svg+xml">
 <link rel="preload" href="<?= e(url('assets/fonts/bagel-fat-one-latin.woff2')) ?>" as="font" type="font/woff2" crossorigin>
@@ -116,6 +144,44 @@ function page_footer(): void
 </body>
 </html>
 <?php
+}
+
+/** Gestructureerde gegevens (schema.org Event) zodat Google activiteiten als evenement kan tonen. */
+function event_schema(array $event): array
+{
+    $tz = new DateTimeZone('Europe/Amsterdam');
+    $tijd = function (?string $t) use ($event, $tz): ?string {
+        if ($t === null || $t === '') {
+            return null;
+        }
+        return (new DateTimeImmutable($event['datum'] . ' ' . $t, $tz))->format('c');
+    };
+    $start = $tijd($event['start_tijd']) ?? $event['datum'];
+    $eind = $tijd($event['eind_tijd']);
+    $plaats = $event['locatie'] !== '' ? $event['locatie'] : 'Schagen';
+    $item = [
+        '@context' => 'https://schema.org',
+        '@type' => 'Event',
+        'name' => $event['titel'],
+        'startDate' => $start,
+        'eventStatus' => 'https://schema.org/EventScheduled',
+        'eventAttendanceMode' => 'https://schema.org/OfflineEventAttendanceMode',
+        'location' => [
+            '@type' => 'Place',
+            'name' => $plaats,
+            'address' => ['@type' => 'PostalAddress', 'addressLocality' => 'Schagen', 'addressCountry' => 'NL'],
+        ],
+        'image' => [site_url('assets/img/deelplaatje.png')],
+        'organizer' => ['@type' => 'Organization', 'name' => 'C.V. Muggenburger Ukketukkers', 'url' => site_url()],
+        'url' => site_url('planning.php'),
+    ];
+    if ($eind !== null && $eind > $start) {
+        $item['endDate'] = $eind;
+    }
+    if (!empty($event['omschrijving'])) {
+        $item['description'] = $event['omschrijving'];
+    }
+    return $item;
 }
 
 /** Een tijdlijnregel voor een activiteit. */

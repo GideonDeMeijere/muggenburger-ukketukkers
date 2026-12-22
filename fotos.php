@@ -17,7 +17,14 @@ if ($album) {
     $stmt = db()->prepare('SELECT * FROM photos WHERE album_id = ? ORDER BY created_at, id');
     $stmt->execute([$album['id']]);
     $photos = $stmt->fetchAll();
-    page_header($album['titel'], 'fotos');
+    page_header(
+        $album['titel'],
+        'fotos',
+        !empty($album['omschrijving'])
+            ? kort(trim(preg_replace('/\s+/u', ' ', $album['omschrijving'])), 155)
+            : "Foto's van " . $album['titel'] . ' bij de Muggenburger Ukketukkers, carnaval in Schagen.',
+        'fotos.php?album=' . (int) $album['id']
+    );
     ?>
     <section class="page-hero">
         <p class="crumb"><a href="<?= e(url('fotos.php')) ?>">Alle albums</a></p>
@@ -58,7 +65,7 @@ foreach ($albums as $a) {
     $byYear[$a['jaar']][] = $a;
 }
 
-page_header("Foto's", 'fotos', "Foto's van carnaval in Muggenburg: optochten, de sleuteloverdracht, de kindermiddag en meer.");
+page_header("Foto's", 'fotos', "Foto's van carnaval in Muggenburg: optochten, de sleuteloverdracht, de kindermiddag en meer.", 'fotos.php');
 ?>
 <section class="page-hero">
     <h1>Foto's</h1>
