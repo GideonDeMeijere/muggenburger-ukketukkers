@@ -12,8 +12,10 @@ CREATE TABLE IF NOT EXISTS users (
 CREATE TABLE IF NOT EXISTS login_attempts (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     ip VARCHAR(45) NOT NULL,
+    email VARCHAR(190) NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    INDEX (ip, created_at)
+    INDEX (ip, created_at),
+    INDEX (email, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS events (
@@ -97,7 +99,7 @@ INSERT IGNORE INTO settings (sleutel, waarde) VALUES
 ('facebook', 'https://www.facebook.com/cvmuggenburgerukketukkers/'),
 ('instagram', ''),
 ('onderhoud', '1'),
-('schema_versie', '4'),
+('schema_versie', '5'),
 ('sponsors_tekst', 'Zonder sponsors geen carnaval in Muggenburg. Deze bedrijven en ondernemers steunen de Muggenburger Ukketukkers. Klik op een logo om naar hun website te gaan.'),
 ('onderhoud_tekst', 'De website van de Muggenburger Ukketukkers krijgt een opknapbeurt. We bouwen de wagen nog even af, kom snel terug!');
 

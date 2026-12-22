@@ -43,11 +43,31 @@ function too_many_attempts(): bool
     return (int) $stmt->fetchColumn() >= MAX_LOGIN_ATTEMPTS;
 }
 
+/** Hoe vaak is er de laatste tijd fout ingelogd op dit account, ongeacht het IP-adres? */
+function account_recent_failures(string $email): int
+{
+    if ($email === '') {
+        return 0;
+    }
+    $stmt = db()->prepare('SELECT COUNT(*) FROM login_attempts WHERE email = ? AND created_at > (NOW() - INTERVAL ' . LOGIN_WINDOW_MINUTES . ' MINUTE)');
+    $stmt->execute([$email]);
+    return (int) $stmt->fetchColumn();
+}
+
 function attempt_login(string $email, string $password): bool
 {
+    $email = mb_strtolower(trim($email));
     $stmt = db()->prepare('SELECT id, password_hash FROM users WHERE email = ?');
-    $stmt->execute([mb_strtolower(trim($email))]);
+    $stmt->execute([$email]);
     $row = $stmt->fetch();
+
+    // Is dit account recent vaak geprobeerd (ook vanaf andere IP-adressen)? Rem dan af:
+    // elk antwoord wordt trager, tot 3 seconden. Zo blijft raden vanaf veel IP-adressen
+    // onhaalbaar, zonder dat de echte beheerder ooit wordt buitengesloten.
+    $recent = account_recent_failures($email);
+    if ($recent > 3) {
+        usleep((int) min($recent * 300000, 3000000));
+    }
 
     // Altijd een wachtwoord controleren, ook bij een onbekend e-mailadres, zodat de
     // reactietijd niet verraadt welke e-mailadressen een account hebben.
@@ -58,14 +78,14 @@ function attempt_login(string $email, string $password): bool
             db()->prepare('UPDATE users SET password_hash = ? WHERE id = ?')
                 ->execute([password_hash($password, PASSWORD_DEFAULT), $row['id']]);
         }
-        db()->prepare('DELETE FROM login_attempts WHERE ip = ?')->execute([client_ip()]);
+        db()->prepare('DELETE FROM login_attempts WHERE ip = ? OR email = ?')->execute([client_ip(), $email]);
         start_session();
         session_regenerate_id(true);
         $_SESSION['user_id'] = (int) $row['id'];
         return true;
     }
 
-    db()->prepare('INSERT INTO login_attempts (ip) VALUES (?)')->execute([client_ip()]);
+    db()->prepare('INSERT INTO login_attempts (ip, email) VALUES (?, ?)')->execute([client_ip(), $email]);
     db()->exec('DELETE FROM login_attempts WHERE created_at < (NOW() - INTERVAL 1 DAY)');
     return false;
 }

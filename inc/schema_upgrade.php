@@ -7,7 +7,7 @@ require_once __DIR__ . '/bootstrap.php';
  * Brengt een bestaande database bij met nieuwe tabellen, zodat de site na een
  * update niet opnieuw geïnstalleerd hoeft te worden. Draait één keer per versie.
  */
-const SCHEMA_VERSIE = 4;
+const SCHEMA_VERSIE = 5;
 
 function upgrade_schema(): void
 {
@@ -53,6 +53,11 @@ function upgrade_schema(): void
     // Versie 4: het algemene e-mailadres van de vereniging (alleen als er nog niets staat)
     if (trim((string) setting('email', '')) === '') {
         save_setting('email', 'info@cvmuggenburgerukketukkers.nl');
+    }
+    // Versie 5: inlogpogingen ook per account tellen (rem tegen raden vanaf veel IP-adressen)
+    if (!db()->query("SHOW COLUMNS FROM login_attempts LIKE 'email'")->fetch()) {
+        db()->exec("ALTER TABLE login_attempts ADD COLUMN email VARCHAR(190) NULL AFTER ip");
+        db()->exec("ALTER TABLE login_attempts ADD INDEX (email, created_at)");
     }
     save_setting('schema_versie', (string) SCHEMA_VERSIE);
 }
