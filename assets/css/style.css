@@ -155,10 +155,12 @@ a:hover { color: var(--rood); }
 }
 .brand:hover { color: var(--geel); }
 .brand-mascot { width: 52px; height: 52px; margin-block: -6px; }
-.brand-name { font-family: var(--font-display); font-size: 1.55rem; line-height: 1; }
+.brand-name { font-family: var(--font-display); font-size: 1.35rem; line-height: 1; }
+@media (max-width: 480px) { .brand-name { font-size: 1.05rem; } .brand-mascot { width: 42px; height: 42px; } }
 
 .site-nav { display: flex; gap: 0.35rem; }
 .site-nav a {
+    white-space: nowrap;
     color: var(--wit);
     font-weight: 800;
     text-decoration: none;

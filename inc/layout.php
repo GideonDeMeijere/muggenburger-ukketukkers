@@ -41,9 +41,9 @@ function page_header(string $title, string $active = '', string $description = '
     maintenance_gate();
     $nav = [
         'home' => ['index.php', 'Home'],
-        'over' => ['over-ons.php', 'Over ons'],
         'planning' => ['planning.php', 'Planning'],
         'fotos' => ['fotos.php', "Foto's"],
+        'over' => ['over-ons.php', 'Over ons'],
     ];
     $fullTitle = $active === 'home' ? 'C.V. Muggenburger Ukketukkers – carnaval in Schagen' : $title . ' – Muggenburger Ukketukkers';
     $description = $description ?: 'De Muggenburger Ukketukkers zijn de oudste carnavalsvereniging boven het IJ. Programma, foto\'s en nieuws over carnaval in Schagen.';
@@ -59,7 +59,7 @@ function page_header(string $title, string $active = '', string $description = '
 <meta name="theme-color" content="#D7141A">
 <link rel="icon" href="<?= e(url('assets/img/favicon.svg')) ?>" type="image/svg+xml">
 <link rel="preload" href="<?= e(url('assets/fonts/bagel-fat-one-latin.woff2')) ?>" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="<?= e(url('assets/css/style.css')) ?>?v=9">
+<link rel="stylesheet" href="<?= e(url('assets/css/style.css')) ?>?v=10">
 <script src="<?= e(url('assets/js/main.js')) ?>?v=7" defer></script>
 </head>
 <body class="page-<?= e($active) ?>">
@@ -70,7 +70,7 @@ function page_header(string $title, string $active = '', string $description = '
 <header class="site-header">
     <a class="brand" href="<?= e(url('index.php')) ?>">
         <?= mascot_svg('brand-mascot') ?>
-        <span class="brand-name">Ukketukkers</span>
+        <span class="brand-name">Muggenburger Ukketukkers</span>
     </a>
     <button class="nav-toggle" aria-expanded="false" aria-controls="hoofdmenu">Menu</button>
     <nav id="hoofdmenu" class="site-nav" aria-label="Hoofdmenu">
