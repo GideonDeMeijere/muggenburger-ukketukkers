@@ -797,35 +797,52 @@ a:hover { color: var(--rood); }
 
 .nieuws-lijst {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.75rem;
 }
 .nieuws-kaart {
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
-    padding: 0.7rem 0.7rem 1.1rem;
+    display: grid;
+    grid-template-rows: auto 1fr;
     color: var(--kastanje);
     text-decoration: none;
     background: var(--wit);
     border: var(--edge);
     border-radius: 16px;
     box-shadow: var(--pop);
-    transition: transform 0.15s ease;
+    overflow: hidden;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
-.nieuws-kaart:hover { color: var(--kastanje); transform: translateY(-4px); }
+.nieuws-kaart:hover { color: var(--kastanje); transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--kastanje); }
 .nieuws-beeld {
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     aspect-ratio: 16 / 9;
     overflow: hidden;
-    border-radius: 10px;
     background: var(--geel);
-    margin-bottom: 0.5rem;
+    border-bottom: var(--edge);
 }
 .nieuws-beeld img { width: 100%; height: 100%; object-fit: cover; }
+.nieuws-beeld .album-placeholder { width: auto; height: 70%; max-height: 150px; }
+.nieuws-inhoud { display: flex; flex-direction: column; gap: 0.5rem; padding: 1.1rem 1.25rem 1.3rem; }
 .nieuws-datum { font-size: var(--t-sm); font-weight: 700; color: var(--rood-donker); }
 .nieuws-titel { font-family: var(--font-display); font-size: 1.35rem; line-height: 1.15; }
-.nieuws-tekst { line-height: 1.45; }
+.nieuws-tekst { font-size: 1rem; line-height: 1.5; }
+.nieuws-verder { margin-top: auto; padding-top: 0.35rem; font-weight: 800; color: var(--rood); }
+
+/* Het nieuwste bericht breed, met het beeld links */
+@media (min-width: 700px) {
+    .nieuws-lijst > .nieuws-kaart:first-child {
+        grid-column: 1 / -1;
+        grid-template-rows: none;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    }
+    .nieuws-lijst > .nieuws-kaart:first-child .nieuws-beeld { aspect-ratio: auto; min-height: 240px; border-bottom: 0; border-right: var(--edge); }
+    .nieuws-lijst > .nieuws-kaart:first-child .nieuws-inhoud { justify-content: center; padding: 1.75rem 2rem; }
+    .nieuws-lijst > .nieuws-kaart:first-child .nieuws-titel { font-size: var(--t-lg); }
+    .nieuws-lijst > .nieuws-kaart:first-child .nieuws-tekst { font-size: var(--t-md); max-width: 40ch; }
+    .nieuws-lijst > .nieuws-kaart:first-child .nieuws-verder { margin-top: 0.5rem; }
+}
 
 .bericht-datum { margin: 0; font-weight: 700; }
 .bericht-foto {

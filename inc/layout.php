@@ -92,7 +92,7 @@ function page_header(string $title, string $active = '', string $description = '
 <meta name="theme-color" content="#D7141A">
 <link rel="icon" href="<?= e(url('assets/img/favicon.svg')) ?>" type="image/svg+xml">
 <link rel="preload" href="<?= e(url('assets/fonts/bagel-fat-one-latin.woff2')) ?>" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="<?= e(url('assets/css/style.css')) ?>?v=12">
+<link rel="stylesheet" href="<?= e(url('assets/css/style.css')) ?>?v=13">
 <script src="<?= e(url('assets/js/main.js')) ?>?v=7" defer></script>
 </head>
 <body class="page-<?= e($active) ?>">
@@ -273,9 +273,12 @@ function nieuws_kaart(array $b): void
                 <?= mascot_svg('album-placeholder') ?>
             <?php endif; ?>
         </span>
-        <span class="nieuws-datum"><?= e(ucfirst(nl_date($b['datum']))) ?></span>
-        <span class="nieuws-titel"><?= e($b['titel']) ?><?= ($b['video_url'] ?? '') !== '' ? ' <span class="nieuws-videotag">video</span>' : '' ?></span>
-        <span class="nieuws-tekst"><?= e($samenvatting) ?></span>
+        <span class="nieuws-inhoud">
+            <span class="nieuws-datum"><?= e(ucfirst(nl_date($b['datum']))) ?></span>
+            <span class="nieuws-titel"><?= e($b['titel']) ?><?= ($b['video_url'] ?? '') !== '' ? ' <span class="nieuws-videotag">video</span>' : '' ?></span>
+            <span class="nieuws-tekst"><?= e($samenvatting) ?></span>
+            <span class="nieuws-verder" aria-hidden="true">Lees verder</span>
+        </span>
     </a>
     <?php
 }
