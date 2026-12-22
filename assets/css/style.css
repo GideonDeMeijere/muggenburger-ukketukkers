@@ -280,7 +280,56 @@ a:hover { color: var(--rood); }
     .stoet .lamp:nth-child(odd) { animation: lamp 1.8s steps(1) infinite; }
     .stoet .lamp:nth-child(even) { animation: lamp 1.8s -0.9s steps(1) infinite; }
     @keyframes lamp { 50% { fill: #FF8A00; } }
+    .stoet .led:nth-child(odd) { animation: led 1.4s steps(1) infinite; }
+    .stoet .led:nth-child(even) { animation: led 1.4s -0.7s steps(1) infinite; }
+    @keyframes led { 50% { opacity: .35; } }
+
 }
+
+/* ---------- Onderhoudspagina: bezoekers bouwen de wagen zelf ---------- */
+.bouw-paneel { margin: 1.4rem 0 0.4rem; }
+.bouw-paneel[hidden] { display: none; }
+.bouw-knop { font-size: 1.15rem; }
+.bouw-knop:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 var(--kastanje); }
+.bouw-status { margin-top: 0.7rem; font-weight: 700; min-height: 1.5em; }
+
+.stoet-bouw.is-bouwbaar .b { opacity: 0; }
+.stoet-bouw.is-bouwbaar .b.is-gebouwd {
+    opacity: 1;
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: bouw-in .55s cubic-bezier(.2, 1.5, .4, 1) both;
+}
+@keyframes bouw-in { from { opacity: 0; transform: translateY(-50px) scale(.6); } }
+
+.stoet-bouw.is-bouwbaar .mug-kabel { transform: translateY(-560px); transition: transform 2.6s cubic-bezier(.3, .8, .35, 1.05); }
+.stoet-bouw.is-bouwbaar .mug-kabel.is-geland { transform: none; }
+.stoet-bouw .mug-touw { transition: transform 1.4s ease-in; }
+.stoet-bouw.is-bouwbaar .mug-kabel.is-geland .mug-touw { transform: translateY(-760px); transition-delay: 2.8s; }
+.stoet-bouw:not(.is-bouwbaar) .mug-touw { display: none; }
+.stoet-bouw .mug-zwaai { transform-box: view-box; transform-origin: 555px -600px; animation: zwaai 3s ease-in-out infinite alternate; }
+.stoet-bouw .is-geland .mug-zwaai { animation: none; }
+@keyframes zwaai { from { transform: rotate(-1.2deg); } to { transform: rotate(1.2deg); } }
+
+/* De hamer die een nieuw onderdeel vasttimmert */
+.hamer-arm { transform-box: fill-box; transform-origin: 100% 0; animation: timmer .9s ease-in both; }
+@keyframes timmer {
+    0% { transform: rotate(55deg); }
+    25% { transform: rotate(0); }
+    45% { transform: rotate(40deg); }
+    65% { transform: rotate(0); }
+    85% { transform: rotate(30deg); opacity: 1; }
+    100% { transform: rotate(30deg); opacity: 0; }
+}
+.tok { transform-box: fill-box; transform-origin: 50% 50%; animation: tok .9s both; }
+@keyframes tok {
+    0%, 20% { opacity: 0; transform: scale(.3); }
+    30% { opacity: 1; transform: scale(1.25); }
+    80% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1); }
+}
+.spaan { animation: spaan .7s .22s ease-out both; }
+@keyframes spaan { from { opacity: 1; transform: none; } to { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--r)); } }
 
 /* ---------- Aftelklok ---------- */
 
@@ -707,5 +756,14 @@ a:hover { color: var(--rood); }
     border-top: var(--edge);
 }
 @media (min-width: 1100px) {
-    .onderhoud .stoet-vak { margin-top: -8rem; }
+    /* Tekst links, de wagen ernaast: zo zie je hem groeien terwijl je klikt */
+    .onderhoud {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+        align-items: center;
+        gap: 2rem;
+        padding-bottom: 1.5rem;
+    }
+    .onderhoud .stoet-vak { margin-top: 0; }
 }
+.stoet-bouw { overflow: hidden; }

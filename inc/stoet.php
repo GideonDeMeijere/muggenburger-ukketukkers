@@ -2,33 +2,151 @@
 declare(strict_types=1);
 
 /**
- * Tekening van de verlichte praalwagen met de mug, getrokken door een trekker.
- * Op de wagen staat een bord met het aantal jaren (de editie uit Beheer > Teksten).
+ * Tekening van de hoofdwagen: een SRV-wagen omgebouwd tot rijdende kroeg
+ * (rood/geel, ledstrips, hanglampen, feestgangers) met de mug voorop het dak.
+ * Op het dak staat een bord met het aantal jaren (de editie uit Beheer > Teksten).
+ *
+ * Met $bouwen = true (onderhoudspagina) krijgt elk onderdeel een bouwstap (data-stap 0-14,
+ * de mug is stap 15). Bezoekers timmeren de wagen dan zelf in elkaar (zie main.js).
+ * Zonder JavaScript is de wagen gewoon compleet.
  */
-function stoet_svg(string $jaren = ''): string
+function stoet_svg(string $jaren = '', bool $bouwen = false): string
 {
     $label = $jaren !== '' ? ', met een bord: ' . e($jaren) . ' jaar' : '';
-    $bord = $jaren === '' ? '<path d="M585 170V60" stroke="#fff" stroke-width="6"/><path d="M585 60l-62 20 62 20z" fill="#FFD21F"/>' : '<path d="M585 170V96" stroke="#fff" stroke-width="6"/>'
-        . '<g transform="rotate(8 585 56)"><circle cx="585" cy="56" r="50" fill="#fff" stroke="#3B0A0D" stroke-width="6"/>'
-        . '<text x="585" y="64" text-anchor="middle" font-family="Bagel Fat One, sans-serif" font-size="46" fill="#D7141A">' . e($jaren) . '</text>'
-        . '<text x="585" y="88" text-anchor="middle" font-family="Bagel Fat One, sans-serif" font-size="18" fill="#3B0A0D">jaar</text></g>';
+    $w = '';
+    // In bouwmodus hoort elk onderdeel bij een bouwstap; bezoekers timmeren de stappen erbij.
+    $b = function (int $stap, string $inhoud) use ($bouwen): string {
+        return $bouwen ? '<g class="b" data-stap="' . $stap . '">' . $inhoud . '</g>' : $inhoud;
+    };
 
-    $svg = <<<'SVG'
-<svg class="stoet" focusable="false" viewBox="110 -5 860 385" role="img" aria-label="Tekening van een verlichte praalwagen met een feestende mug, getrokken door een tractor"><rect x="-1000" y="350" width="3000" height="30" fill="#8E0B10"/><g class="rijdt"><path d="M150 170H610V310H130Z" fill="#FFD21F"/><path d="M160 240l36-48 36 48-36 48z" fill="#D7141A"/><path d="M233 240l36-48 36 48-36 48z" fill="#D7141A"/><path d="M306 240l36-48 36 48-36 48z" fill="#D7141A"/><path d="M379 240l36-48 36 48-36 48z" fill="#D7141A"/><path d="M452 240l36-48 36 48-36 48z" fill="#D7141A"/><path d="M525 240l36-48 36 48-36 48z" fill="#D7141A"/><rect x="125" y="296" width="500" height="22" fill="#3B0A0D"/><rect x="620" y="300" width="90" height="10" fill="#3B0A0D"/><g><circle class="lamp" cx="165" cy="172" r="7" fill="#fff"/><circle class="lamp" cx="196" cy="172" r="7" fill="#fff"/><circle class="lamp" cx="227" cy="172" r="7" fill="#fff"/><circle class="lamp" cx="258" cy="172" r="7" fill="#fff"/><circle class="lamp" cx="288" cy="172" r="7" fill="#fff"/><circle class="lamp" cx="319" cy="172" r="7" fill="#fff"/><circle class="lamp" cx="350" cy="172" r="7" fill="#fff"/><circle class="lamp" cx="381" cy="172" r="7" fill="#fff"/><circle class="lamp" cx="412" cy="172" r="7" fill="#fff"/><circle class="lamp" cx="443" cy="172" r="7" fill="#fff"/><circle class="lamp" cx="474" cy="172" r="7" fill="#fff"/><circle class="lamp" cx="504" cy="172" r="7" fill="#fff"/><circle class="lamp" cx="535" cy="172" r="7" fill="#fff"/><circle class="lamp" cx="566" cy="172" r="7" fill="#fff"/><circle class="lamp" cx="597" cy="172" r="7" fill="#fff"/></g><circle cx="220" cy="322" r="30" fill="#3B0A0D"/><circle cx="220" cy="322" r="15.0" fill="#FFD21F"/><circle cx="220" cy="322" r="4.8" fill="#3B0A0D"/><circle cx="292" cy="322" r="30" fill="#3B0A0D"/><circle cx="292" cy="322" r="15.0" fill="#FFD21F"/><circle cx="292" cy="322" r="4.8" fill="#3B0A0D"/><circle cx="540" cy="322" r="30" fill="#3B0A0D"/><circle cx="540" cy="322" r="15.0" fill="#FFD21F"/><circle cx="540" cy="322" r="4.8" fill="#3B0A0D"/><path d="M180 170V60" stroke="#fff" stroke-width="6"/><path d="M180 60l-62 20 62 20z" fill="#FFD21F"/><path d="M585 170V60" stroke="#fff" stroke-width="6"/><path d="M585 60l-62 20 62 20z" fill="#FFD21F"/><g stroke="#3B0A0D" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none">
-<path d="M335 118l-28 26 6 26M365 124l-12 22 6 24M400 122l14 24-6 24"/></g>
-<path d="M372 84C330 20 262 12 250 34s50 58 118 62z" fill="#fff" opacity=".92"/><path d="M384 82C366 10 312-8 298 8s26 60 78 82z" fill="#fff" opacity=".75"/>
-<ellipse cx="350" cy="104" rx="76" ry="25" transform="rotate(-9 350 104)" fill="#3B0A0D"/>
-<path d="M306 90l8 42M332 84l8 46M360 80l7 44" stroke="#FFD21F" stroke-width="9"/>
-<circle cx="440" cy="82" r="35" fill="#3B0A0D"/><path d="M470 92L548 122" stroke="#3B0A0D" stroke-width="8" stroke-linecap="round"/>
-<circle cx="452" cy="78" r="13" fill="#fff"/><circle cx="456" cy="79" r="6" fill="#3B0A0D"/>
-<path d="M440 103q13 9 24-3" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>
-<path d="M388 60C402 16 436 2 450 6s36 20 46 50C462 44 424 46 388 60z" fill="#FFD21F"/><path d="M388 60C424 46 462 44 496 56" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="444" cy="28" r="8" fill="#D7141A"/>
-<path d="M420 114l42 34M462 148l22-26" stroke="#3B0A0D" stroke-width="8" stroke-linecap="round" fill="none"/><path d="M716 296V236H764V160H862V236H944V302H716Z" fill="#fff"/><path d="M780 176H846V236H780Z" fill="#8E0B10"/><rect x="750" y="148" width="126" height="14" fill="#FFD21F"/><rect x="910" y="180" width="12" height="58" fill="#3B0A0D"/><circle cx="944" cy="258" r="12" fill="#FFD21F"/><g><circle class="lamp" cx="764" cy="146" r="7" fill="#fff"/><circle class="lamp" cx="797" cy="146" r="7" fill="#fff"/><circle class="lamp" cx="829" cy="146" r="7" fill="#fff"/><circle class="lamp" cx="862" cy="146" r="7" fill="#fff"/></g><circle cx="768" cy="298" r="54" fill="#3B0A0D"/><circle cx="768" cy="298" r="27.0" fill="#FFD21F"/><circle cx="768" cy="298" r="8.64" fill="#3B0A0D"/><circle cx="908" cy="322" r="30" fill="#3B0A0D"/><circle cx="908" cy="322" r="15.0" fill="#FFD21F"/><circle cx="908" cy="322" r="4.8" fill="#3B0A0D"/></g></svg>
-SVG;
+    // Onderstel en wielen
+    $w .= $b(0, '<rect x="125" y="296" width="590" height="22" fill="#3B0A0D"/>');
+    foreach ([240, 640] as $i => $cx) {
+        $w .= $b(0, '<circle cx="' . $cx . '" cy="322" r="30" fill="#3B0A0D"/>'
+            . '<circle cx="' . $cx . '" cy="322" r="15" fill="#FFD21F"/>'
+            . '<circle cx="' . $cx . '" cy="322" r="4.8" fill="#3B0A0D"/>');
+    }
 
-    return str_replace(
-        ['<path d="M585 170V60" stroke="#fff" stroke-width="6"/><path d="M585 60l-62 20 62 20z" fill="#FFD21F"/>', 'getrokken door een tractor"'],
-        [$bord, 'getrokken door een tractor' . $label . '"'],
-        $svg
-    );
+    // Binnenkant van het open bovendek (warm kroeglicht)
+    $w .= $b(3, '<rect x="140" y="110" width="460" height="90" fill="#5A1418"/><rect x="140" y="170" width="460" height="30" fill="#7A1C20"/>');
+    // Achterbar met flessen
+    $w .= $b(6, '<rect x="155" y="150" width="88" height="8" fill="#3B0A0D"/>');
+    foreach (['#FFD21F', '#2ED47A', '#fff', '#FF8A00', '#3FA9F5', '#FFD21F'] as $i => $kleur) {
+        $x = 164 + $i * 14;
+        $w .= $b(6, '<rect x="' . ($x - 4) . '" y="132" width="8" height="18" rx="2" fill="' . $kleur . '"/>'
+            . '<rect x="' . ($x - 2) . '" y="126" width="4" height="8" fill="' . $kleur . '"/>');
+    }
+    // Hanglampen met lichtkegel
+    foreach ([300, 405, 530] as $i => $x) {
+        $w .= $b(7, '<path d="M' . $x . ' 112V128" stroke="#3B0A0D" stroke-width="3"/>'
+            . '<path d="M' . ($x - 14) . ' 146L' . ($x - 8) . ' 128H' . ($x + 8) . 'L' . ($x + 14) . ' 146Z" fill="#fff"/>'
+            . '<path d="M' . ($x - 14) . ' 146L' . ($x - 34) . ' 198H' . ($x + 34) . 'L' . ($x + 14) . ' 146Z" fill="#FFD21F" opacity=".18"/>'
+            . '<circle cx="' . $x . '" cy="148" r="5" fill="#FFF1A8"/>');
+    }
+    // Feestgangers
+    foreach ([[300, ''], [400, ''], [500, ''], [562, '']] as $i => [$x, $muts]) {
+        $w .= $b(8, '<circle cx="' . $x . '" cy="172" r="13" fill="#2A0709"/>'
+            . '<path d="M' . ($x - 16) . ' 200C' . ($x - 16) . ' 184 ' . ($x + 16) . ' 184 ' . ($x + 16) . ' 200Z" fill="#2A0709"/>'
+            );
+    }
+    // Proostende glazen
+    foreach ([416, 578] as $i => $x) {
+        $w .= $b(8, '<path d="M' . ($x - 6) . ' 190L' . $x . ' 168" stroke="#2A0709" stroke-width="6" stroke-linecap="round"/>'
+            . '<rect x="' . ($x - 5) . '" y="152" width="12" height="17" rx="2" fill="#FFD21F"/>'
+            . '<rect x="' . ($x - 5) . '" y="149" width="12" height="5" rx="2" fill="#fff"/>');
+    }
+    // Staanders
+    foreach ([140, 245, 350, 455, 594] as $i => $x) {
+        $w .= $b(3, '<rect x="' . $x . '" y="108" width="8" height="92" fill="#3B0A0D"/>');
+    }
+
+    // Cabine voorin: voorruit met chauffeur
+    $w .= $b(5, '<path d="M600 110H660C684 110 698 128 702 150L708 200H600Z" fill="#9ED3F0"/>');
+    $w .= $b(5, '<circle cx="642" cy="164" r="13" fill="#2A0709"/><path d="M626 200C626 184 658 184 658 200Z" fill="#2A0709"/>'
+        );
+    $w .= $b(5, '<path d="M676 120L690 140" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>'
+        . '<path d="M600 110H660C684 110 698 128 702 150L708 200H600Z" fill="none" stroke="#3B0A0D" stroke-width="6" stroke-linejoin="round"/>');
+
+    // Dak en kader van het bovendek
+    $w .= $b(4, '<rect x="132" y="98" width="532" height="14" fill="#3B0A0D"/>');
+    $w .= $b(4, '<rect x="140" y="108" width="460" height="92" fill="none" stroke="#3B0A0D" stroke-width="6"/>');
+
+    // Carrosserie: rood boven, geel onder, met schuine neus en rode zwiep
+    $w .= $b(2, '<path d="M135 200H708L712 240H135Z" fill="#B8101A"/>');
+    $w .= $b(1, '<path d="M135 240H712L722 290Q722 300 712 300H135Z" fill="#FFD21F"/>');
+    $w .= $b(1, '<path d="M135 240H330C300 252 260 268 230 300H135Z" fill="#B8101A"/>');
+    $w .= $b(2, '<path d="M135 200H708L712 240L722 290Q722 300 712 300H135Z" fill="none" stroke="#3B0A0D" stroke-width="6" stroke-linejoin="round"/>'
+        . '<path d="M135 240H712" stroke="#FFF1A8" stroke-width="4"/>');
+    // Biertjes op de reling
+    foreach ([168, 186, 270, 432] as $i => $x) {
+        $w .= $b(9, '<rect x="' . $x . '" y="184" width="11" height="16" rx="2" fill="#FFD21F" stroke="#3B0A0D" stroke-width="2"/>'
+            . '<rect x="' . $x . '" y="181" width="11" height="5" rx="2" fill="#fff"/>');
+    }
+    // Naam op de zijkant
+    $w .= $b(10, '<text x="440" y="232" text-anchor="middle" font-family="Bagel Fat One, sans-serif" font-size="25" fill="#FFD21F">MUGGENBURGER</text>');
+    $ukke = '<text x="480" y="286" text-anchor="middle" font-family="Bagel Fat One, sans-serif" font-size="25" fill="#D7141A">UKKETUKKERS</text>';
+    $w .= $b(14, $ukke);
+
+    // Ledstrips (blauw achter, groen voor) langs dak, reling en onderkant
+    $leds = function (int $van, int $tot, int $y): string {
+        $s = '';
+        for ($x = $van; $x <= $tot; $x += 16) {
+            $s .= '<circle class="led" cx="' . $x . '" cy="' . $y . '" r="4" fill="' . ($x > 470 ? '#2ED47A' : '#3FA9F5') . '"/>';
+        }
+        return '<g>' . $s . '</g>';
+    };
+    $w .= $b(12, $leds(144, 656, 105));
+    $w .= $b(12, $leds(144, 704, 205));
+    $w .= $b(12, $leds(144, 704, 294));
+
+    // Bumper, koplamp en knipperlicht
+    $w .= $b(11, '<rect x="690" y="298" width="38" height="12" rx="4" fill="#3B0A0D"/>'
+        . '<g><circle class="lamp" cx="712" cy="262" r="8" fill="#fff"/><circle class="lamp" cx="708" cy="222" r="5" fill="#FF8A00"/></g>');
+
+    // Bord met het aantal jaren (of een vlag) achter op het dak
+    if ($jaren !== '') {
+        $bord = '<path d="M200 98V82" stroke="#3B0A0D" stroke-width="6"/>'
+            . '<g transform="rotate(-8 200 36)"><circle cx="200" cy="36" r="48" fill="#fff" stroke="#3B0A0D" stroke-width="6"/>'
+            . '<text x="200" y="44" text-anchor="middle" font-family="Bagel Fat One, sans-serif" font-size="44" fill="#D7141A">' . e($jaren) . '</text>'
+            . '<text x="200" y="67" text-anchor="middle" font-family="Bagel Fat One, sans-serif" font-size="17" fill="#3B0A0D">jaar</text></g>';
+    } else {
+        $bord = '<path d="M200 98V20" stroke="#3B0A0D" stroke-width="6"/><path d="M200 20l-62 20 62 20z" fill="#FFD21F"/>';
+    }
+    $w .= $b(13, $bord);
+
+    // De mug met narrenkap: voorop het dak, of in bouwmodus bungelend aan een kabel
+    $mug = '<g transform="translate(262 -30) scale(.75)">'
+        . '<g stroke="#3B0A0D" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M335 118l-28 26 6 26M365 124l-12 22 6 24M400 122l14 24-6 24"/></g>'
+        . '<path d="M372 84C330 20 262 12 250 34s50 58 118 62z" fill="#fff" opacity=".92"/><path d="M384 82C366 10 312-8 298 8s26 60 78 82z" fill="#fff" opacity=".75"/>'
+        . '<ellipse cx="350" cy="104" rx="76" ry="25" transform="rotate(-9 350 104)" fill="#3B0A0D"/>'
+        // rood shirt met MU CREW
+        . '<g transform="rotate(-9 350 104)"><path d="M300 104C300 84 330 77 365 77C400 77 428 86 428 104C428 122 400 131 365 131C330 131 300 124 300 104Z" fill="#D7141A" stroke="#3B0A0D" stroke-width="5"/>'
+        . '<text x="352" y="111" text-anchor="middle" font-family="Bagel Fat One, sans-serif" font-size="20" fill="#FFD21F">MU CREW</text></g>'
+        . '<circle cx="440" cy="82" r="35" fill="#3B0A0D"/><path d="M470 92L548 122" stroke="#3B0A0D" stroke-width="8" stroke-linecap="round"/>'
+        . '<circle cx="452" cy="78" r="13" fill="#fff"/><circle cx="456" cy="79" r="6" fill="#3B0A0D"/>'
+        . '<path d="M440 103q13 9 24-3" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>'
+        . '<path d="M420 114l42 34M462 148l22-26" stroke="#3B0A0D" stroke-width="8" stroke-linecap="round" fill="none"/>'
+        . '</g>';
+    if ($bouwen) {
+        // De mug komt als laatste stap aan een kabel uit de lucht en landt op het dak.
+        $w .= '<g class="mug-kabel"><g class="mug-zwaai">'
+            . $mug
+            . '<g class="mug-touw"><path d="M555 -700V-73" stroke="#3B0A0D" stroke-width="4"/>'
+            . '<path d="M555 -73v14a10 10 0 1 1-14 -7" stroke="#3B0A0D" stroke-width="5" fill="none" stroke-linecap="round"/>'
+            . '<path d="M555 -55L515 45M555 -55L585 19" stroke="#3B0A0D" stroke-width="3"/></g>'
+            . '</g></g>';
+    } else {
+        $w .= $mug;
+    }
+
+    $klasse = $bouwen ? 'stoet stoet-bouw' : 'stoet';
+    $tekst = $bouwen
+        ? 'Tekening van de hoofdwagen die je zelf kunt helpen bouwen: een rijdende kroeg, met de mug voorop het dak' . $label
+        : 'Tekening van de hoofdwagen: een rijdende kroeg vol feestgangers en ledlampjes, met de mug voorop het dak' . $label;
+
+    $viewBox = $bouwen ? '110 -115 640 495' : '110 -40 640 420';
+
+    return '<svg class="' . $klasse . '" focusable="false" viewBox="' . $viewBox . '" role="img" aria-label="' . $tekst . '">'
+        . '<rect x="-1000" y="350" width="3000" height="30" fill="#8E0B10"/>'
+        . '<g class="rijdt">' . $w . '</g></svg>';
 }

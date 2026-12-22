@@ -15,7 +15,7 @@
     }
 
     /* ---------- Praalwagen rijdt binnen zodra hij in beeld komt ---------- */
-    var stoet = document.querySelector('.stoet');
+    var stoet = document.querySelector('.stoet:not(.stoet-bouw)');
     if (stoet && !reduceMotion && 'IntersectionObserver' in window) {
         stoet.classList.add('is-wachtend');
         var observer = new IntersectionObserver(function (entries) {
@@ -67,29 +67,144 @@
         }
     }
 
-    /* ---------- Confetti, één keer per bezoek op de voorpagina ---------- */
-    if (document.body.classList.contains('page-home') && !reduceMotion) {
+    /* ---------- Confetti ---------- */
+    function strooiConfetti() {
+        if (reduceMotion) return;
+        var layer = document.createElement('div');
+        layer.className = 'confetti';
+        layer.setAttribute('aria-hidden', 'true');
+        var colors = ['#FFD21F', '#D7141A', '#FFFFFF'];
+        for (var i = 0; i < 70; i++) {
+            var bit = document.createElement('i');
+            bit.style.left = (Math.random() * 100) + 'vw';
+            bit.style.background = colors[i % colors.length];
+            bit.style.borderRadius = i % 4 === 0 ? '50%' : '2px';
+            bit.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px');
+            bit.style.setProperty('--rot', (Math.random() * 900 - 450) + 'deg');
+            bit.style.setProperty('--dur', (2 + Math.random() * 1.8) + 's');
+            bit.style.animationDelay = (Math.random() * 0.6) + 's';
+            layer.appendChild(bit);
+        }
+        document.body.appendChild(layer);
+        setTimeout(function () { layer.remove(); }, 5000);
+    }
+
+    /* Eén keer per bezoek op de voorpagina */
+    if (document.body.classList.contains('page-home')) {
         var seen = false;
         try { seen = sessionStorage.getItem('confetti') === '1'; sessionStorage.setItem('confetti', '1'); } catch (e) {}
-        if (!seen) {
-            var layer = document.createElement('div');
-            layer.className = 'confetti';
-            layer.setAttribute('aria-hidden', 'true');
-            var colors = ['#FFD21F', '#D7141A', '#FFFFFF'];
-            for (var i = 0; i < 70; i++) {
-                var bit = document.createElement('i');
-                bit.style.left = (Math.random() * 100) + 'vw';
-                bit.style.background = colors[i % colors.length];
-                bit.style.borderRadius = i % 4 === 0 ? '50%' : '2px';
-                bit.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px');
-                bit.style.setProperty('--rot', (Math.random() * 900 - 450) + 'deg');
-                bit.style.setProperty('--dur', (2 + Math.random() * 1.8) + 's');
-                bit.style.animationDelay = (Math.random() * 0.6) + 's';
-                layer.appendChild(bit);
+        if (!seen) strooiConfetti();
+    }
+
+    /* ---------- Onderhoudspagina: bezoekers timmeren de wagen in elkaar ---------- */
+    var bouwStoet = document.querySelector('.stoet-bouw');
+    var bouwPaneel = document.querySelector('[data-bouw]');
+    if (bouwStoet && bouwPaneel) {
+        var SVG = 'http://www.w3.org/2000/svg';
+        var knop = bouwPaneel.querySelector('.bouw-knop');
+        var status = bouwPaneel.querySelector('.bouw-status');
+        var mugKabel = bouwStoet.querySelector('.mug-kabel');
+        var meldingen = [
+            '',
+            'De carrosserie zit erop!',
+            'Rood en geel, zoals het hoort.',
+            'De staanders staan.',
+            'Het dak gaat erop.',
+            'De chauffeur kan instappen.',
+            'De bar wordt gevuld.',
+            'Licht aan!',
+            'De eerste feestgangers zijn binnen.',
+            'Biertjes op de reling.',
+            'MUGGENBURGER staat erop.',
+            'De koplampen doen het.',
+            'Ledstrips aan!',
+            'Het jubileumbord hangt.',
+            'UKKETUKKERS is geschilderd.',
+            'Daar komt de mug…'
+        ];
+        var laatste = meldingen.length - 1;
+        var stap = 0;
+        var bezig = false;
+        var startTekst = status.textContent;
+
+        var onderdelen = function (n) {
+            return bouwStoet.querySelectorAll('.b[data-stap="' + n + '"]');
+        };
+
+        var maak = function (naam, attrs, ouder) {
+            var el = document.createElementNS(SVG, naam);
+            Object.keys(attrs).forEach(function (k) { el.setAttribute(k, attrs[k]); });
+            if (ouder) ouder.appendChild(el);
+            return el;
+        };
+
+        // Hamer, "TOK!" en spaanders op de bovenkant van het nieuwe onderdeel
+        var timmer = function (els) {
+            if (reduceMotion || !els.length) return;
+            var x1 = Infinity, x2 = -Infinity, y1 = Infinity;
+            els.forEach(function (el) {
+                var bb = el.getBBox();
+                x1 = Math.min(x1, bb.x); x2 = Math.max(x2, bb.x + bb.width); y1 = Math.min(y1, bb.y);
+            });
+            var x = (x1 + x2) / 2, y = y1;
+            var g = maak('g', { transform: 'translate(' + x + ' ' + y + ') scale(1.5)', 'aria-hidden': 'true' }, bouwStoet.querySelector('.rijdt'));
+            var arm = maak('g', { 'class': 'hamer-arm' }, g);
+            maak('path', { d: 'M-4 -10L40 -52', stroke: '#8A5A2B', 'stroke-width': '8', 'stroke-linecap': 'round' }, arm);
+            maak('rect', { x: '-20', y: '-18', width: '34', height: '16', rx: '3', fill: '#3B0A0D', transform: 'rotate(-43 -3 -10)' }, arm);
+            for (var i = 0; i < 5; i++) {
+                var sp = maak('rect', { 'class': 'spaan', x: '-3', y: '-3', width: '7', height: '3', fill: i % 2 ? '#FFD21F' : '#fff' }, g);
+                sp.style.setProperty('--dx', (Math.random() * 90 - 45) + 'px');
+                sp.style.setProperty('--dy', (-20 - Math.random() * 40) + 'px');
+                sp.style.setProperty('--r', (Math.random() * 360) + 'deg');
             }
-            document.body.appendChild(layer);
-            setTimeout(function () { layer.remove(); }, 5000);
-        }
+            var tok = maak('text', { 'class': 'tok', x: '-58', y: '-30', 'text-anchor': 'middle', 'font-family': 'Bagel Fat One, sans-serif', 'font-size': '26', fill: '#FFD21F', stroke: '#3B0A0D', 'stroke-width': '5', 'paint-order': 'stroke' }, g);
+            tok.textContent = 'TOK!';
+            setTimeout(function () { g.remove(); }, 1000);
+        };
+
+        var toon = function (n, metHamer) {
+            var els = Array.prototype.slice.call(onderdelen(n));
+            els.forEach(function (el) { el.classList.add('is-gebouwd'); });
+            if (metHamer) timmer(els);
+        };
+
+        var opnieuw = function () {
+            bouwStoet.querySelectorAll('.b.is-gebouwd').forEach(function (el) {
+                if (el.getAttribute('data-stap') !== '0') el.classList.remove('is-gebouwd');
+            });
+            if (mugKabel) mugKabel.classList.remove('is-geland');
+            stap = 0;
+            knop.textContent = 'Timmer erop los!';
+            status.textContent = startTekst;
+        };
+
+        knop.addEventListener('click', function () {
+            if (bezig) return;
+            if (stap >= laatste) { opnieuw(); return; }
+            stap++;
+            bezig = true;
+            setTimeout(function () { bezig = false; }, reduceMotion ? 0 : 350);
+
+            if (stap < laatste) {
+                toon(stap, true);
+                status.textContent = 'Stap ' + stap + ' van ' + laatste + ': ' + meldingen[stap];
+                if (stap === laatste - 1) knop.textContent = 'Zet de mug erop!';
+                return;
+            }
+
+            // Laatste stap: de mug zakt aan de kabel op het dak
+            status.textContent = meldingen[laatste];
+            if (mugKabel) mugKabel.classList.add('is-geland');
+            setTimeout(function () {
+                status.textContent = 'Klaar! Dank je wel voor het bouwen. De website zelf is nog even in aanbouw.';
+                knop.textContent = 'Nog een keer bouwen';
+                strooiConfetti();
+            }, reduceMotion ? 0 : 2700);
+        });
+
+        bouwStoet.classList.add('is-bouwbaar');
+        toon(0, false);
+        bouwPaneel.hidden = false;
     }
 
     /* ---------- Lightbox ---------- */

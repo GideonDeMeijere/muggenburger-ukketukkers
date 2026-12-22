@@ -46,8 +46,8 @@ function maintenance_gate(): void
 <title>Even geduld – Muggenburger Ukketukkers</title>
 <meta name="theme-color" content="#D7141A">
 <link rel="icon" href="<?= e(url('assets/img/favicon.svg')) ?>" type="image/svg+xml">
-<link rel="stylesheet" href="<?= e(url('assets/css/style.css')) ?>?v=5">
-<script src="<?= e(url('assets/js/main.js')) ?>?v=3" defer></script>
+<link rel="stylesheet" href="<?= e(url('assets/css/style.css')) ?>?v=7">
+<script src="<?= e(url('assets/js/main.js')) ?>?v=5" defer></script>
 </head>
 <body class="page-onderhoud">
 <main class="onderhoud">
@@ -55,6 +55,10 @@ function maintenance_gate(): void
         <p class="onderhoud-brand"><?= mascot_svg('onderhoud-mascot') ?> Muggenburger Ukketukkers</p>
         <h1 class="onderhoud-title">Even geduld, de wagen wordt opgebouwd</h1>
         <div class="onderhoud-lead"><?= paragraphs($tekst) ?></div>
+        <div class="bouw-paneel" data-bouw hidden>
+            <button class="btn bouw-knop" type="button">Timmer erop los!</button>
+            <p class="bouw-status" aria-live="polite">Help ons de hoofdwagen af te bouwen: elke klik is een onderdeel.</p>
+        </div>
         <?php if ($facebook || $instagram): ?>
             <p class="hero-actions">
                 <?php if ($instagram): ?><a class="btn" href="<?= e($instagram) ?>" rel="noopener">Volg ons op Instagram</a><?php endif; ?>
@@ -62,7 +66,7 @@ function maintenance_gate(): void
             </p>
         <?php endif; ?>
     </div>
-    <div class="stoet-vak"><?= stoet_svg(setting('editie', '90')) ?></div>
+    <div class="stoet-vak"><?= stoet_svg(setting('editie', '90'), true) ?></div>
 </main>
 <div class="onderhoud-band" aria-hidden="true"></div>
 </body>
