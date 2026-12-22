@@ -50,8 +50,8 @@ function maintenance_gate(): void
         </div>
         <?php if ($facebook || $instagram): ?>
             <p class="hero-actions">
-                <?php if ($instagram): ?><a class="btn" href="<?= e($instagram) ?>" rel="noopener">Volg ons op Instagram</a><?php endif; ?>
-                <?php if ($facebook): ?><a class="btn" href="<?= e($facebook) ?>" rel="noopener">Volg ons op Facebook</a><?php endif; ?>
+                <?php if ($instagram): ?><a class="btn btn-ghost" href="<?= e($instagram) ?>" rel="noopener">Volg ons op Instagram</a><?php endif; ?>
+                <?php if ($facebook): ?><a class="btn btn-ghost" href="<?= e($facebook) ?>" rel="noopener">Volg ons op Facebook</a><?php endif; ?>
             </p>
         <?php endif; ?>
     </div>
@@ -76,8 +76,8 @@ function onderhoud_kop(string $titel, string $bodyKlasse = 'page-onderhoud'): vo
 <title><?= e($titel) ?> – Muggenburger Ukketukkers</title>
 <meta name="theme-color" content="#D7141A">
 <link rel="icon" href="<?= e(url('assets/img/favicon.svg')) ?>" type="image/svg+xml">
-<link rel="stylesheet" href="<?= e(url('assets/css/style.css')) ?>?v=24">
-<script src="<?= e(url('assets/js/main.js')) ?>?v=15" defer></script>
+<link rel="stylesheet" href="<?= e(url('assets/css/style.css')) ?>?v=25">
+<script src="<?= e(url('assets/js/main.js')) ?>?v=16" defer></script>
 </head>
 <body class="<?= e($bodyKlasse) ?>">
 <?php

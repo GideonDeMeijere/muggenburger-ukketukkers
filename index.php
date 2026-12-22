@@ -50,7 +50,7 @@ page_header('Home', 'home', '', '', array_map('event_schema', $upcoming));
                     <p class="upcoming-date"><span class="upcoming-day"><?= e(date('j', strtotime($event['datum']))) ?></span><?= e(nl_month_short($event['datum'])) ?></p>
                     <div>
                         <h3><?= e($event['titel']) ?></h3>
-                        <p class="upcoming-meta"><?= e(ucfirst(nl_date($event['datum'], 'day'))) ?><?= $event['start_tijd'] ? ', ' . e(substr($event['start_tijd'], 0, 5)) . ' uur' : '' ?><?= $event['locatie'] !== '' ? ', ' . e($event['locatie']) : '' ?></p>
+                        <p class="upcoming-meta"><?= e(ucfirst(nl_date($event['datum'], 'day'))) ?><?= $event['start_tijd'] ? ', ' . e(substr($event['start_tijd'], 0, 5)) . ' uur' : '' ?><?= toon_locatie($event) !== '' ? ', ' . e(toon_locatie($event)) : '' ?></p>
                     </div>
                 </li>
             <?php endforeach; ?>

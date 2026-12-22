@@ -100,8 +100,8 @@ function page_header(string $title, string $active = '', string $description = '
 <meta name="theme-color" content="#D7141A">
 <link rel="icon" href="<?= e(url('assets/img/favicon.svg')) ?>" type="image/svg+xml">
 <link rel="preload" href="<?= e(url('assets/fonts/bagel-fat-one-latin.woff2')) ?>" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="<?= e(url('assets/css/style.css')) ?>?v=24">
-<script src="<?= e(url('assets/js/main.js')) ?>?v=15" defer></script>
+<link rel="stylesheet" href="<?= e(url('assets/css/style.css')) ?>?v=25">
+<script src="<?= e(url('assets/js/main.js')) ?>?v=16" defer></script>
 </head>
 <body class="page-<?= e($active) ?>">
 <a class="skip-link" href="#inhoud">Direct naar de inhoud</a>
@@ -304,6 +304,13 @@ function nieuws_kaart(array $b): void
     <?php
 }
 
+/** De plek van een activiteit, of leeg als die al letterlijk in de titel staat. */
+function toon_locatie(array $event): string
+{
+    $plek = trim((string) $event['locatie']);
+    return $plek !== '' && mb_stripos($event['titel'], $plek) !== false ? '' : $plek;
+}
+
 /** Een tijdlijnregel voor een activiteit. */
 function event_item(array $event): void
 {
@@ -323,7 +330,7 @@ function event_item(array $event): void
         <span class="event-punt" aria-hidden="true"></span>
         <div class="event-body">
             <h3 class="event-title"><?= e($event['titel']) ?></h3>
-            <?php if ($event['locatie'] !== ''): ?><p class="event-place"><?= e($event['locatie']) ?></p><?php endif; ?>
+            <?php if (toon_locatie($event) !== ''): ?><p class="event-place"><?= e(toon_locatie($event)) ?></p><?php endif; ?>
             <?php if (!empty($event['omschrijving'])): ?><p class="event-text"><?= nl2br(e($event['omschrijving'])) ?></p><?php endif; ?>
         </div>
     </li>

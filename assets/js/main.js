@@ -468,23 +468,29 @@
 
         // Een bollige rookpluim: tros overlappende cirkels die samen een wolkvorm maken
         var pluimVorm = [[0, 0, 19], [-16, 4, 14], [16, 5, 14], [-9, -11, 14], [10, -10, 13], [0, 10, 13]];
-        var wolkje = function (laag, cx, cy, kleur, i) {
+        var wolkje = function (laag, cx, cy, kleur) {
             var g = maak('g', { 'class': 'rookpluim' }, laag);
             pluimVorm.forEach(function (p) {
                 maak('circle', { cx: cx + p[0], cy: cy + p[1], r: p[2], fill: kleur }, g);
             });
-            g.style.setProperty('--dx', (-35 - Math.random() * 55) + 'px');
-            g.style.setProperty('--dy', (-18 - Math.random() * 42) + 'px');
-            g.style.animationDelay = (i * 0.16) + 's';
+            g.style.setProperty('--dx', (-12 - Math.random() * 22) + 'px');
+            g.style.setProperty('--dy', (-14 - Math.random() * 30) + 'px');
         };
 
-        // De uitlaatwolk achter de wagen (blijft staan terwijl de wagen wegrijdt)
+        // Rookspoor: elke pluim ontstaat bij de achterkant van de wagen, waar die op dat moment rijdt
         var uitlaatwolk = function () {
-            if (reduceMotion) return;
+            var wagen = bouwStoet.querySelector('.rijdt');
             var laag = maak('g', { 'class': 'uitlaat', 'aria-hidden': 'true' }, bouwStoet);
-            var grijs = ['#aba299', '#938a81', '#c2bab1'];
-            for (var i = 0; i < 3; i++) wolkje(laag, 168 + i * 7, 302 - i * 4, grijs[i], i);
-            setTimeout(function () { laag.remove(); }, 1900);
+            bouwStoet.insertBefore(laag, wagen); // achter de wagen
+            var grijs = ['#aba299', '#938a81', '#c2bab1'], n = 0;
+            var puf = function () {
+                var x = new DOMMatrix(getComputedStyle(wagen).transform).m41;
+                wolkje(laag, 138 + x, 308, grijs[n++ % 3]);
+            };
+            puf();
+            var teller = setInterval(puf, 65);
+            setTimeout(function () { clearInterval(teller); }, 1350);
+            setTimeout(function () { laag.remove(); }, 2600);
         };
 
         // Leeg de wagen weer tot het kale onderstel
