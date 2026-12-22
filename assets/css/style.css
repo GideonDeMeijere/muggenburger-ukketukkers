@@ -248,7 +248,7 @@ a:hover { color: var(--rood); }
     transform: rotate(5deg);
 }
 
-.stoet-vak { display: flex; justify-content: flex-end; margin-top: 1.5rem; }
+.stoet-vak { display: flex; justify-content: flex-end; margin-top: 1.5rem; pointer-events: none; /* versiering: klikken gaan door naar knoppen eronder */ }
 .stoet { display: block; width: 100%; max-width: 820px; height: auto; overflow: visible; }
 
 @media (min-width: 1100px) {
