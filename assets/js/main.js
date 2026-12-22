@@ -15,7 +15,7 @@
     }
 
     /* ---------- Praalwagen rijdt binnen zodra hij in beeld komt ---------- */
-    var stoet = document.querySelector('.stoet:not(.stoet-bouw)');
+    var stoet = document.querySelector('.stoet:not(.stoet-bouw):not(.stoet-pech)');
     if (stoet && !reduceMotion && 'IntersectionObserver' in window) {
         stoet.classList.add('is-wachtend');
         var observer = new IntersectionObserver(function (entries) {

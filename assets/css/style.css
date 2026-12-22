@@ -1129,3 +1129,87 @@ a.sponsorbalk-logo:hover img { transform: scale(1.06); }
     background: var(--rood);
     border-radius: 999px;
 }
+
+/* ---------- 404: de hoofdwagen met pech ---------- */
+.pech {
+    max-width: var(--wrap);
+    margin-inline: auto;
+    padding: clamp(2rem, 5vw, 4rem) clamp(1rem, 4vw, 2rem) 3rem;
+    display: grid;
+    gap: 1.5rem;
+}
+.pech-tekst { max-width: 40rem; }
+.pech-code {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(4.5rem, 14vw, 8rem);
+    line-height: 0.9;
+    color: var(--rood);
+    text-shadow: 5px 5px 0 var(--geel), 8px 8px 0 var(--kastanje);
+    transform: rotate(-4deg);
+    transform-origin: left bottom;
+}
+.pech h1 { font-size: clamp(1.8rem, 3.2vw, 2.6rem); margin: 1rem 0 0.8rem; }
+.pech-knoppen { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 1.4rem; }
+@media (max-width: 999px) { .pech .pech-plaat { order: -1; max-width: 36rem; } }
+.page-pech-onderhoud { min-height: 100vh; display: flex; flex-direction: column; }
+.page-pech-onderhoud main { flex: 1; }
+.pech-plaat .stoet { display: block; width: 100%; height: auto; overflow: hidden; }
+@media (min-width: 1000px) {
+    .pech { grid-template-columns: 1fr 1.25fr; align-items: center; }
+}
+
+/* Uit elkaar: alles behalve de wielen kantelt met de neus op de weg */
+.stoet-pech .mug-touw { display: none; }
+.stoet-pech .mug-zwaai, .stoet-pech .wiel { animation: none; }
+.stoet-pech .rijdt > .b:not(:nth-child(2)):not(:nth-child(3)) {
+    transform-box: view-box;
+    transform-origin: 240px 322px;
+    transform: rotate(5.5deg);
+}
+.stoet-pech .rijdt > .b:nth-child(3) {
+    transform-box: fill-box;
+    transform-origin: center;
+    transform: translateX(250px) rotate(200deg);
+}
+.stoet-pech .rijdt > .b[data-stap="9"] {
+    transform-box: fill-box;
+    transform-origin: 100% 100%;
+    transform: rotate(5.5deg) translate(0, 4px) rotate(80deg);
+}
+.stoet-pech .rijdt > .b[data-stap="13"] {
+    transform-box: view-box;
+    transform-origin: 200px 98px;
+    transform: rotate(5.5deg) rotate(-28deg);
+}
+.stoet-pech .mug-kabel { transform: translate(-560px, 250px) rotate(-8deg); transform-box: fill-box; transform-origin: center; }
+
+@media (prefers-reduced-motion: no-preference) {
+    /* Eén keer: de wagen zakt in elkaar, het wiel rolt weg; daarna wiebelt het wiel na en rookt de neus */
+    .stoet-pech .rijdt > .b:not(:nth-child(2)):not(:nth-child(3)) { animation: pech-zak 0.9s 0.4s cubic-bezier(.5, 0, .6, 1.4) both; }
+    @keyframes pech-zak { from { transform: rotate(0); } }
+    .stoet-pech .rijdt > .b:nth-child(3) { animation: pech-wiel 1.6s 0.4s cubic-bezier(.2, .6, .3, 1) both, pech-wiebel 2.4s 2.2s ease-in-out infinite alternate; }
+    @keyframes pech-wiel { from { transform: translateX(0) rotate(0); } }
+    @keyframes pech-wiebel { from { transform: translateX(250px) rotate(200deg); } to { transform: translateX(256px) rotate(212deg); } }
+    .stoet-pech .rijdt > .b[data-stap="9"] { animation: pech-bier 0.5s 1s ease-in both; }
+    @keyframes pech-bier { from { transform: rotate(0); } }
+    .stoet-pech .mug-kabel { animation: pech-mug 0.8s 0.2s cubic-bezier(.3, 1.4, .5, 1) both; }
+    @keyframes pech-mug { from { transform: translate(0, 0) rotate(0); } }
+    .stoet-pech .pech-rook circle { animation: pech-rook 2.2s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+    .stoet-pech .pech-rook circle:nth-child(2) { animation-delay: 0.6s; }
+    .stoet-pech .pech-rook circle:nth-child(3) { animation-delay: 1.2s; }
+    @keyframes pech-rook { from { opacity: 0; transform: translate(0, 10px) scale(.4); } 40% { opacity: .9; } to { opacity: 0; transform: translate(14px, -30px) scale(1.3); } }
+    .stoet-pech .pech-vraag { animation: pech-vraag 1.4s ease-in-out infinite alternate; }
+    @keyframes pech-vraag { to { transform: translateY(-8px); } }
+}
+
+/* 404 tijdens onderhoud: de slagboom */
+.pech-plaat .slagboom { display: block; width: 100%; height: auto; }
+@media (prefers-reduced-motion: no-preference) {
+    .slagboom-lamp { animation: slagboom-lamp 1s steps(1) infinite; }
+    @keyframes slagboom-lamp { 50% { fill: #FFF1A8; } }
+    .slagboom-wacht { animation: slagboom-wacht 1.8s ease-in-out infinite alternate; }
+    @keyframes slagboom-wacht { to { transform: translateY(-5px); } }
+    .slagboom-polonaise { animation: slagboom-sjok 2.4s ease-in-out infinite alternate; }
+    @keyframes slagboom-sjok { to { transform: translateX(-10px); } }
+}

@@ -37,19 +37,8 @@ function maintenance_gate(): void
     $facebook = setting('facebook');
     $instagram = setting('instagram');
     $tekst = setting('onderhoud_tekst') ?: ONDERHOUD_STANDAARD_TEKST;
-    ?><!doctype html>
-<html lang="nl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<title>Even geduld – Muggenburger Ukketukkers</title>
-<meta name="theme-color" content="#D7141A">
-<link rel="icon" href="<?= e(url('assets/img/favicon.svg')) ?>" type="image/svg+xml">
-<link rel="stylesheet" href="<?= e(url('assets/css/style.css')) ?>?v=19">
-<script src="<?= e(url('assets/js/main.js')) ?>?v=10" defer></script>
-</head>
-<body class="page-onderhoud">
+    onderhoud_kop('Even geduld');
+    ?>
 <main class="onderhoud">
     <div class="onderhoud-text">
         <p class="onderhoud-brand"><?= mascot_svg('onderhoud-mascot') ?> Muggenburger Ukketukkers</p>
@@ -67,6 +56,60 @@ function maintenance_gate(): void
         <?php endif; ?>
     </div>
     <div class="stoet-vak"><?= stoet_svg(setting('editie', '90'), true) ?></div>
+</main>
+<div class="onderhoud-band" aria-hidden="true"></div>
+</body>
+</html>
+<?php
+    exit;
+}
+
+/** Het begin van een losse onderhoudspagina, tot en met <body>. */
+function onderhoud_kop(string $titel, string $bodyKlasse = 'page-onderhoud'): void
+{
+    ?><!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title><?= e($titel) ?> – Muggenburger Ukketukkers</title>
+<meta name="theme-color" content="#D7141A">
+<link rel="icon" href="<?= e(url('assets/img/favicon.svg')) ?>" type="image/svg+xml">
+<link rel="stylesheet" href="<?= e(url('assets/css/style.css')) ?>?v=21">
+<script src="<?= e(url('assets/js/main.js')) ?>?v=11" defer></script>
+</head>
+<body class="<?= e($bodyKlasse) ?>">
+<?php
+}
+
+/** Niet gevonden terwijl de onderhoudspagina aanstaat: de wagen met pech, in onderhoudsstijl. */
+function onderhoud_404(): void
+{
+    require_once __DIR__ . '/layout.php';
+    require_once __DIR__ . '/stoet.php';
+
+    http_response_code(404);
+    header('X-Robots-Tag: noindex');
+    onderhoud_kop('Pagina niet gevonden', 'page-pech-onderhoud');
+    ?>
+<header class="site-header">
+    <a class="brand" href="<?= e(url('index.php')) ?>">
+        <?= mascot_svg('brand-mascot') ?>
+        <span class="brand-name">Muggenburger Ukketukkers</span>
+    </a>
+</header>
+<main>
+<section class="pech">
+    <div class="pech-tekst">
+        <p class="pech-code" aria-hidden="true">404</p>
+        <h1>Netjes geprobeerd, maar om het onderhoud kom je niet heen!</h1>
+        <p>Dacht je via een ander adres stiekem langs de onderhoudspagina te glippen? Elke achterdeur zit op slot en de Raad van Elf houdt de wacht. Zelfs de polonaise wordt hier teruggestuurd.</p>
+        <p>Deze pagina bestaat niet, en de rest van de website is nog in aanbouw. Ga terug naar de bouwplaats en timmer mee aan de hoofdwagen. Hoe sneller die af is, hoe sneller de deuren opengaan.</p>
+        <p class="pech-knoppen"><a class="btn btn-red" href="<?= e(url('index.php')) ?>">Terug naar de bouwplaats</a></p>
+    </div>
+    <div class="pech-plaat"><?= slagboom_svg() ?></div>
+</section>
 </main>
 <div class="onderhoud-band" aria-hidden="true"></div>
 </body>

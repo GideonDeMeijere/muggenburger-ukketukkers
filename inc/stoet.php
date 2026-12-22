@@ -213,3 +213,75 @@ function stoet_svg(string $jaren = '', bool $bouwen = false): string
         . '</g>'
         . '<g class="rijdt"><g class="hobbel">' . $w . '</g></g></svg>';
 }
+
+/** De hoofdwagen met pech, voor de 404-pagina: uit elkaar op de weg. */
+function pech_svg(): string
+{
+    // De hoofdwagen, maar dan met pech: los van elkaar op de weg
+    $wagen = stoet_svg('', true);
+    $wagen = str_replace(
+        ['class="stoet stoet-bouw"', 'viewBox="110 -115 640 495"', 'aria-label="Tekening van de hoofdwagen die je zelf kunt helpen bouwen: een rijdende kroeg, met de mug voorop het dak"'],
+        ['class="stoet stoet-pech"', 'viewBox="-150 -40 1110 420"', 'aria-label="De hoofdwagen met pech: de voorkant ligt op de weg, een wiel is weggerold en de mug krabt zich achter de oren"'],
+        $wagen
+    );
+    $extra = '<g class="pech-extra" aria-hidden="true">'
+        // rookwolkjes uit de neus
+        . '<g class="pech-rook"><circle cx="750" cy="318" r="16" fill="#fff" opacity=".9"/><circle cx="772" cy="300" r="12" fill="#fff" opacity=".8"/><circle cx="790" cy="280" r="9" fill="#fff" opacity=".7"/></g>'
+        // vraagtekens boven de mug
+        . '<g class="pech-vraag" font-family="Bagel Fat One, sans-serif" fill="#FFD21F" stroke="#3B0A0D" stroke-width="3" paint-order="stroke">'
+        . '<text x="-45" y="215" font-size="84" transform="rotate(-12 -45 215)">?</text><text x="30" y="180" font-size="60" transform="rotate(12 30 180)">?</text></g>'
+        // moersleutel op de weg
+        . '<g transform="rotate(-18 560 352)"><rect x="520" y="346" width="70" height="11" rx="5" fill="#9AA3AD" stroke="#3B0A0D" stroke-width="3"/>'
+        . '<path d="M586 340a14 14 0 1 0 0 23l-4-6h-8v-11h8z" fill="#9AA3AD" stroke="#3B0A0D" stroke-width="3" stroke-linejoin="round"/></g>'
+        . '</g>';
+    $wagen = str_replace('</svg>', $extra . '</svg>', $wagen);
+    return $wagen;
+}
+
+/** Voor de 404 tijdens onderhoud: een dichte slagboom, de mug als bewaker en de polonaise die rechtsomkeert maakt. */
+function slagboom_svg(): string
+{
+    $k = '#3B0A0D';
+    $s = '<svg class="slagboom" focusable="false" viewBox="0 0 640 380" role="img" aria-label="Een dichte slagboom met een bord Onderhoud. De mug staat erachter op wacht met een stopbord, en de polonaise draait teleurgesteld om.">';
+    $s .= '<defs><pattern id="slagboom-streep" width="60" height="20" patternUnits="userSpaceOnUse"><rect width="60" height="20" fill="#fff"/><rect width="30" height="20" fill="#D7141A"/></pattern></defs>';
+    // weg
+    $s .= '<rect x="0" y="330" width="640" height="50" fill="#8E0B10"/><path d="M0 356H640" stroke="#D7141A" stroke-width="4" stroke-dasharray="34 30"/>';
+    // polonaise die afdruipt (kijkt naar links, handen op elkaars schouders)
+    $s .= '<g class="slagboom-polonaise">';
+    foreach ([[28, 0], [70, 1], [112, 0]] as [$x, $hup]) {
+        $y = 270 - $hup * 4;
+        $s .= '<circle cx="' . $x . '" cy="' . ($y - 22) . '" r="11" fill="#2A0709"/>'
+            . '<path d="M' . ($x - 13) . ' ' . ($y + 30) . 'V' . ($y - 2) . 'Q' . $x . ' ' . ($y - 12) . ' ' . ($x + 13) . ' ' . ($y - 2) . 'V' . ($y + 30) . 'Z" fill="#2A0709"/>'
+            . '<path d="M' . ($x - 8) . ' ' . ($y + 30) . 'L' . ($x - 12) . ' 330M' . ($x + 6) . ' ' . ($y + 30) . 'L' . ($x + 10) . ' 330" stroke="#2A0709" stroke-width="7" stroke-linecap="round"/>'
+            . '<path d="M' . ($x + 10) . ' ' . ($y + 2) . 'L' . ($x + 34) . ' ' . ($y - 4) . '" stroke="#2A0709" stroke-width="6" stroke-linecap="round"/>';
+    }
+    $s .= '<text x="58" y="208" font-family="Bagel Fat One, sans-serif" font-size="22" fill="#3B0A0D">ahh...</text></g>';
+    // paal met kast en zwaailicht
+    $s .= '<rect x="160" y="200" width="26" height="130" fill="' . $k . '"/>'
+        . '<rect x="140" y="178" width="66" height="54" rx="8" fill="#FFD21F" stroke="' . $k . '" stroke-width="5"/>'
+        . '<circle cx="173" cy="205" r="10" fill="' . $k . '"/>'
+        . '<path d="M160 178v-12a13 13 0 0 1 26 0v12z" fill="#FF8A00" stroke="' . $k . '" stroke-width="4" class="slagboom-lamp"/>';
+    // de boom zelf, dicht
+    $s .= '<rect x="173" y="196" width="400" height="20" rx="10" fill="url(#slagboom-streep)" stroke="' . $k . '" stroke-width="5"/>'
+        . '<path d="M556 216V330" stroke="' . $k . '" stroke-width="6"/><path d="M544 330h24" stroke="' . $k . '" stroke-width="6"/>';
+    // bord aan de boom
+    $s .= '<path d="M290 216v14M410 216v14" stroke="' . $k . '" stroke-width="4"/>'
+        . '<g transform="rotate(-3 350 262)"><rect x="262" y="228" width="176" height="68" rx="8" fill="#FFD21F" stroke="' . $k . '" stroke-width="5"/>'
+        . '<text x="350" y="263" text-anchor="middle" font-family="Bagel Fat One, sans-serif" font-size="27" fill="#D7141A">ONDERHOUD</text>'
+        . '<text x="350" y="285" text-anchor="middle" font-family="Figtree, sans-serif" font-weight="800" font-size="14" fill="' . $k . '">niemand komt erlangs</text></g>';
+    // pionnen
+    foreach ([238, 470] as $x) {
+        $s .= '<path d="M' . ($x - 22) . ' 330L' . ($x - 7) . ' 282H' . ($x + 7) . 'L' . ($x + 22) . ' 330Z" fill="#FF8A00" stroke="' . $k . '" stroke-width="4" stroke-linejoin="round"/>'
+            . '<path d="M' . ($x - 13) . ' 302H' . ($x + 13) . '" stroke="#fff" stroke-width="7"/>'
+            . '<rect x="' . ($x - 28) . '" y="326" width="56" height="8" rx="3" fill="' . $k . '"/>';
+    }
+    // de mug op wacht met stopbord, voor de boom
+    $mug = mascot_svg('slagboom-mug');
+    $mug = preg_replace('/^<svg class="slagboom-mug"/', '<svg class="slagboom-mug" x="448" y="182" width="150" height="150"', $mug);
+    $s .= '<g class="slagboom-wacht">'
+        . '<path d="M592 330V128" stroke="' . $k . '" stroke-width="7" stroke-linecap="round"/>'
+        . '<path d="M566 92l26-11 26 11 11 26-11 26-26 11-26-11-11-26z" fill="#D7141A" stroke="' . $k . '" stroke-width="5" stroke-linejoin="round" transform="translate(0 6)"/>'
+        . '<text x="592" y="131" text-anchor="middle" font-family="Bagel Fat One, sans-serif" font-size="20" fill="#fff">STOP</text>'
+        . $mug . '</g>';
+    return $s . '</svg>';
+}

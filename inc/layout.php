@@ -77,7 +77,11 @@ function page_header(string $title, string $active = '', string $description = '
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= e($fullTitle) ?></title>
 <meta name="description" content="<?= e($description) ?>">
+<?php if (http_response_code() === 404): ?>
+<meta name="robots" content="noindex">
+<?php else: ?>
 <link rel="canonical" href="<?= e($canonical) ?>">
+<?php endif; ?>
 <meta property="og:type" content="website">
 <meta property="og:locale" content="nl_NL">
 <meta property="og:site_name" content="Muggenburger Ukketukkers">
@@ -95,8 +99,8 @@ function page_header(string $title, string $active = '', string $description = '
 <meta name="theme-color" content="#D7141A">
 <link rel="icon" href="<?= e(url('assets/img/favicon.svg')) ?>" type="image/svg+xml">
 <link rel="preload" href="<?= e(url('assets/fonts/bagel-fat-one-latin.woff2')) ?>" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="<?= e(url('assets/css/style.css')) ?>?v=19">
-<script src="<?= e(url('assets/js/main.js')) ?>?v=10" defer></script>
+<link rel="stylesheet" href="<?= e(url('assets/css/style.css')) ?>?v=21">
+<script src="<?= e(url('assets/js/main.js')) ?>?v=11" defer></script>
 </head>
 <body class="page-<?= e($active) ?>">
 <a class="skip-link" href="#inhoud">Direct naar de inhoud</a>
