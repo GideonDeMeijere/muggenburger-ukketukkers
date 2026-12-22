@@ -22,9 +22,10 @@ function stoet_svg(string $jaren = '', bool $bouwen = false): string
     // Onderstel en wielen
     $w .= $b(0, '<rect x="125" y="296" width="590" height="22" fill="#3B0A0D"/>');
     foreach ([240, 640] as $i => $cx) {
-        $w .= $b(0, '<circle cx="' . $cx . '" cy="322" r="30" fill="#3B0A0D"/>'
+        $w .= $b(0, '<g class="wiel"><circle cx="' . $cx . '" cy="322" r="30" fill="#3B0A0D"/>'
             . '<circle cx="' . $cx . '" cy="322" r="15" fill="#FFD21F"/>'
-            . '<circle cx="' . $cx . '" cy="322" r="4.8" fill="#3B0A0D"/>');
+            . '<path d="M' . ($cx - 15) . ' 322H' . ($cx + 15) . 'M' . $cx . ' 307V337" stroke="#3B0A0D" stroke-width="3"/>'
+            . '<circle cx="' . $cx . '" cy="322" r="4.8" fill="#3B0A0D"/></g>');
     }
 
     // Binnenkant van het open bovendek (warm kroeglicht)
@@ -144,9 +145,71 @@ function stoet_svg(string $jaren = '', bool $bouwen = false): string
         ? 'Tekening van de hoofdwagen die je zelf kunt helpen bouwen: een rijdende kroeg, met de mug voorop het dak' . $label
         : 'Tekening van de hoofdwagen: een rijdende kroeg vol feestgangers en ledlampjes, met de mug voorop het dak' . $label;
 
-    $viewBox = $bouwen ? '110 -115 640 495' : '110 -40 640 420';
+    $viewBox = $bouwen ? '110 -115 640 495' : '110 -50 640 430';
+    $weg = '<rect x="-1000" y="350" width="3000" height="30" fill="#8E0B10"/>';
 
-    return '<svg class="' . $klasse . '" focusable="false" viewBox="' . $viewBox . '" role="img" aria-label="' . $tekst . '">'
-        . '<rect x="-1000" y="350" width="3000" height="30" fill="#8E0B10"/>'
-        . '<g class="rijdt">' . $w . '</g></svg>';
+    if ($bouwen) {
+        return '<svg class="' . $klasse . '" focusable="false" viewBox="' . $viewBox . '" role="img" aria-label="' . $tekst . '">'
+            . $weg . '<g class="rijdt">' . $w . '</g></svg>';
+    }
+
+    // Hoofdpagina: de wagen rijdt door Muggenburg. Gevels en lantaarns schuiven voorbij
+    // (twee keer dezelfde strook van 640 breed, zodat de lus naadloos is).
+    $strook = function (string $inhoud): string {
+        return $inhoud . '<g transform="translate(640 0)">' . $inhoud . '</g>';
+    };
+    $gevels = '';
+    $huizen = [
+        // [x, breedte, hoogte boven de straat, soort]
+        [0, 72, 330, 'trap'], [76, 58, 300, 'punt'], [150, 60, 350, 'toren'], [216, 84, 315, 'klok'],
+        [306, 62, 290, 'punt'], [372, 76, 340, 'trap'], [452, 58, 305, 'klok'], [516, 52, 280, 'punt'], [574, 64, 325, 'trap'],
+    ];
+    foreach ($huizen as [$x, $br, $h, $soort]) {
+        $x += 110;
+        $top = 350 - $h;
+        $kleur = $soort === 'toren' ? '#A50E13' : '#B50F17';
+        if ($soort === 'toren') {
+            // de Slottoren van Schagen: ronde toren met spitse kap
+            $gevels .= '<rect x="' . $x . '" y="' . ($top + 40) . '" width="' . $br . '" height="' . ($h - 40) . '" fill="' . $kleur . '"/>'
+                . '<path d="M' . ($x - 6) . ' ' . ($top + 42) . 'L' . ($x + $br / 2) . ' ' . ($top - 30) . 'L' . ($x + $br + 6) . ' ' . ($top + 42) . 'Z" fill="#8E0B10"/>'
+                . '<path d="M' . ($x - 4) . ' ' . ($top + 42) . 'H' . ($x + $br + 4) . '" stroke="#8E0B10" stroke-width="6"/>'
+                . '<circle cx="' . ($x + $br / 2) . '" cy="' . ($top + 72) . '" r="11" fill="#FFF1A8"/>';
+            continue;
+        }
+        if ($soort === 'trap') {
+            $s1 = $br / 6;
+            $gevels .= '<path d="M' . $x . ' 350V' . ($top + 36) . 'H' . ($x + $s1) . 'V' . ($top + 24) . 'H' . ($x + 2 * $s1) . 'V' . ($top + 12) . 'H' . ($x + 3 * $s1 - 8) . 'V' . $top
+                . 'H' . ($x + 3 * $s1 + 8) . 'V' . ($top + 12) . 'H' . ($x + 4 * $s1) . 'V' . ($top + 24) . 'H' . ($x + 5 * $s1) . 'V' . ($top + 36) . 'H' . ($x + $br) . 'V350Z" fill="' . $kleur . '"/>';
+        } elseif ($soort === 'klok') {
+            $gevels .= '<path d="M' . $x . ' 350V' . ($top + 40) . 'C' . ($x + 6) . ' ' . ($top + 40) . ' ' . ($x + 14) . ' ' . ($top + 30) . ' ' . ($x + 16) . ' ' . ($top + 18)
+                . 'C' . ($x + 18) . ' ' . ($top + 4) . ' ' . ($x + $br - 18) . ' ' . ($top + 4) . ' ' . ($x + $br - 16) . ' ' . ($top + 18)
+                . 'C' . ($x + $br - 14) . ' ' . ($top + 30) . ' ' . ($x + $br - 6) . ' ' . ($top + 40) . ' ' . ($x + $br) . ' ' . ($top + 40) . 'V350Z" fill="' . $kleur . '"/>';
+        } else {
+            $gevels .= '<path d="M' . $x . ' 350V' . ($top + 30) . 'L' . ($x + $br / 2) . ' ' . $top . 'L' . ($x + $br) . ' ' . ($top + 30) . 'V350Z" fill="' . $kleur . '"/>';
+        }
+        // verlichte ramen (twee rijen boven de wagen)
+        foreach ([$top + 46, $top + 92] as $j => $ry) {
+            foreach ([$x + $br * 0.22, $x + $br * 0.62] as $k => $rx) {
+                $aan = ($x + $j + $k) % 3 !== 0;
+                $gevels .= '<rect x="' . round($rx) . '" y="' . $ry . '" width="' . round($br * 0.16) . '" height="22" rx="2" fill="' . ($aan ? '#FFD21F' : '#8E0B10') . '"/>';
+            }
+        }
+    }
+    $lantaarns = '';
+    foreach ([150, 310, 470, 630] as $x) {
+        $lantaarns .= '<path d="M' . $x . ' 350V40" stroke="#3B0A0D" stroke-width="5"/>'
+            . '<path d="M' . ($x - 12) . ' 40H' . ($x + 12) . 'L' . ($x + 7) . ' 24H' . ($x - 7) . 'Z" fill="#3B0A0D"/>'
+            . '<circle cx="' . $x . '" cy="46" r="7" fill="#FFF1A8"/>';
+    }
+    $strepen = '<path class="wegstreep" d="M-1000 366H3000" stroke="#D7141A" stroke-width="4" stroke-dasharray="34 30"/>';
+
+    return '<svg class="' . $klasse . '" focusable="false" viewBox="' . $viewBox . '" role="img" aria-label="' . $tekst . ', rijdend door Muggenburg">'
+        . '<defs><linearGradient id="stoet-rand-kleur"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".12" stop-color="#fff"/><stop offset=".88" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
+        . '<mask id="stoet-rand" maskUnits="userSpaceOnUse" x="110" y="-50" width="640" height="430"><rect x="110" y="-50" width="640" height="430" fill="url(#stoet-rand-kleur)"/></mask></defs>'
+        . '<g class="decor" mask="url(#stoet-rand)" aria-hidden="true">'
+        . '<g class="gevels">' . $strook($gevels) . '</g>'
+        . '<g class="lantaarns">' . $strook($lantaarns) . '</g>'
+        . $weg . $strepen
+        . '</g>'
+        . '<g class="rijdt"><g class="hobbel">' . $w . '</g></g></svg>';
 }

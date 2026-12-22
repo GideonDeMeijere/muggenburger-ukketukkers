@@ -28,6 +28,14 @@
         observer.observe(stoet);
     }
 
+    /* De rijdende wagen staat stil zolang hij buiten beeld is (scheelt batterij) */
+    var rijdend = document.querySelector('.stoet:not(.stoet-bouw)');
+    if (rijdend && 'IntersectionObserver' in window) {
+        new IntersectionObserver(function (entries) {
+            rijdend.classList.toggle('is-gepauzeerd', !entries[0].isIntersecting);
+        }).observe(rijdend);
+    }
+
     /* ---------- Aftelklok ---------- */
     var countdown = document.querySelector('.countdown');
     if (countdown) {
