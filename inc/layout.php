@@ -95,7 +95,7 @@ function page_header(string $title, string $active = '', string $description = '
 <meta name="theme-color" content="#D7141A">
 <link rel="icon" href="<?= e(url('assets/img/favicon.svg')) ?>" type="image/svg+xml">
 <link rel="preload" href="<?= e(url('assets/fonts/bagel-fat-one-latin.woff2')) ?>" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="<?= e(url('assets/css/style.css')) ?>?v=18">
+<link rel="stylesheet" href="<?= e(url('assets/css/style.css')) ?>?v=19">
 <script src="<?= e(url('assets/js/main.js')) ?>?v=10" defer></script>
 </head>
 <body class="page-<?= e($active) ?>">
@@ -145,14 +145,27 @@ function page_footer(): void
         </div>
         <div>
             <h2 class="footer-heading">Thuishaven</h2>
-            <p><?= nl2br(e(setting('adres'))) ?></p>
+            <?php $adres = trim((string) setting('adres')); ?>
+            <address class="footer-adres"><?= nl2br(e($adres)) ?></address>
+            <?php if ($adres !== ''): ?>
+                <a class="footer-route" href="https://www.google.com/maps/search/?api=1&amp;query=<?= rawurlencode(preg_replace('/\s+/', ' ', $adres)) ?>" rel="noopener" target="_blank">Route plannen</a>
+            <?php endif; ?>
         </div>
         <div>
             <h2 class="footer-heading">Contact</h2>
-            <ul class="footer-links">
-                <?php if ($facebook): ?><li><a href="<?= e($facebook) ?>" rel="noopener" target="_blank">Facebook</a></li><?php endif; ?>
-                <?php if ($instagram): ?><li><a href="<?= e($instagram) ?>" rel="noopener" target="_blank">Instagram</a></li><?php endif; ?>
-                <?php if ($email): ?><li><a href="mailto:<?= e($email) ?>"><?= e($email) ?></a></li><?php endif; ?>
+            <ul class="footer-contact">
+                <?php if ($email): ?><li><a class="contact-knop" href="mailto:<?= e($email) ?>">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m3.5 7 8.5 6.5L20.5 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>
+                    <span><span class="contact-soort">Mail ons</span><span class="contact-waarde"><?= e($email) ?></span></span>
+                </a></li><?php endif; ?>
+                <?php if ($facebook): ?><li><a class="contact-knop" href="<?= e($facebook) ?>" rel="noopener" target="_blank">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4a21 21 0 0 0-2.3-.1c-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6V21z"/></svg>
+                    <span><span class="contact-soort">Facebook</span><span class="contact-waarde">Volg ons nieuws</span></span>
+                </a></li><?php endif; ?>
+                <?php if ($instagram): ?><li><a class="contact-knop" href="<?= e($instagram) ?>" rel="noopener" target="_blank">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="17.3" cy="6.7" r="1.3" fill="currentColor"/></svg>
+                    <span><span class="contact-soort">Instagram</span><span class="contact-waarde">Foto's en filmpjes</span></span>
+                </a></li><?php endif; ?>
             </ul>
         </div>
     </div>
