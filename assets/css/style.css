@@ -566,12 +566,13 @@ a:hover { color: var(--rood); }
 .timeline { list-style: none; margin: 0; padding: 0; }
 .event {
     --punt-y: 1.95rem;
+    --pad-top: 1.2rem;
     position: relative;
     scroll-margin-block: 6rem;
     display: grid;
     grid-template-columns: 7.5rem 2.5rem 1fr;
     column-gap: 1rem;
-    padding: 1.2rem 0;
+    padding: var(--pad-top) 0 1.2rem;
     border-bottom: 2px dashed rgba(59, 10, 13, 0.35);
 }
 .event-time {
@@ -593,7 +594,7 @@ a:hover { color: var(--rood); }
 }
 
 /* De tijdlijn: een lijn met een bolletje per activiteit */
-.event-punt { position: relative; margin-block: -1.2rem; }
+.event-punt { position: relative; margin-top: calc(-1 * var(--pad-top)); margin-bottom: -1.2rem; }
 .event-punt::before {
     content: "";
     position: absolute;
@@ -603,12 +604,17 @@ a:hover { color: var(--rood); }
     width: 4px;
     background: rgba(59, 10, 13, 0.25);
 }
-.timeline .event:first-child .event-punt::before { top: calc(var(--punt-y) + 1.2rem); }
-.timeline .event:last-child .event-punt::before { bottom: auto; height: calc(var(--punt-y) + 1.2rem); }
+.timeline .event:first-child .event-punt::before,
+.timeline .event.is-eerste .event-punt::before { top: calc(var(--punt-y) + var(--pad-top)); }
+.timeline .event:last-child .event-punt::before,
+.timeline .event.is-laatste .event-punt::before { bottom: auto; height: calc(var(--punt-y) + var(--pad-top)); }
+.event.is-verborgen, .day.is-verborgen { display: none; }
+.vorige-knop { margin-bottom: 2rem; }
+.day.is-verborgen + .day, .vorige-knop + .day { margin-top: 0; }
 .event-punt::after {
     content: "";
     position: absolute;
-    top: calc(var(--punt-y) + 1.2rem - 0.7rem);
+    top: calc(var(--punt-y) + var(--pad-top) - 0.7rem);
     left: calc(50% - 0.7rem);
     width: 1.4rem;
     height: 1.4rem;
@@ -623,9 +629,14 @@ a:hover { color: var(--rood); }
 .event.is-voorbij > .event-time,
 .event.is-voorbij > .event-body { opacity: 0.55; }
 /* Bezig of onderweg: lijn tot het meelopende bolletje rood */
-.event.is-nu .event-punt::before,
-.event.is-onderweg .event-punt::before {
+.event.is-nu .event-punt::before {
     background: linear-gradient(var(--rood) 0 calc(var(--voortgang, 0) * 100%), rgba(59, 10, 13, 0.25) 0);
+}
+/* Onderweg naar deze activiteit: extra ruimte erboven, de lijn kleurt rood tot het meelopende bolletje */
+.timeline .event.is-aankomend { --pad-top: 4.5rem; }
+.timeline .event.is-aankomend .event-punt::before {
+    top: 0;
+    background: linear-gradient(var(--rood) 0 calc(var(--voortgang, 0) * (var(--punt-y) + var(--pad-top))), rgba(59, 10, 13, 0.25) 0);
 }
 .event.is-nu .event-punt::after { background: var(--geel); border-color: var(--rood); }
 .event.is-volgende .event-punt::after { border-color: var(--rood); }
@@ -644,8 +655,8 @@ a:hover { color: var(--rood); }
     box-shadow: 0 0 0 3px var(--kastanje);
     transition: top 1s ease;
 }
-.event.is-nu .tijdlijn-marker { top: max(calc(var(--punt-y) + 1.2rem - 0.95rem), calc(var(--voortgang, 0) * (100% - 1.9rem))); }
-.event.is-onderweg .tijdlijn-marker { top: calc(var(--punt-y) + 1.2rem - 0.95rem + var(--voortgang, 0) * (100% - var(--punt-y) - 1.2rem)); }
+.event.is-nu .tijdlijn-marker { top: max(calc(var(--punt-y) + var(--pad-top) - 0.95rem), calc(var(--voortgang, 0) * (100% - 1.9rem))); }
+.event.is-aankomend .tijdlijn-marker { top: calc(var(--voortgang, 0) * (var(--punt-y) + var(--pad-top)) - 0.95rem); }
 @media (prefers-reduced-motion: no-preference) {
     .tijdlijn-marker::after {
         content: "";

@@ -59,6 +59,14 @@
         marker.className = 'tijdlijn-marker';
         marker.setAttribute('aria-hidden', 'true');
         var gescrold = false;
+        var toonVorige = false;
+        var eersteDag = activiteiten[0].closest('.day');
+        var vorigeKnop = document.createElement('button');
+        vorigeKnop.type = 'button';
+        vorigeKnop.className = 'btn btn-ghost vorige-knop';
+        vorigeKnop.hidden = true;
+        if (eersteDag) eersteDag.parentNode.insertBefore(vorigeKnop, eersteDag);
+        vorigeKnop.addEventListener('click', function () { toonVorige = !toonVorige; werkBij(); });
 
         var minuten = function (ms) {
             var m = Math.round(ms / 60000);
@@ -108,21 +116,43 @@
                 plek = huidig.li;
                 fractie = (nu - huidig.start) / (huidig.eind - huidig.start);
             } else if (volgende) {
+                // Onderweg: het bolletje zakt naar de volgende activiteit toe
                 var vorige = items[items.indexOf(volgende) - 1];
                 if (vorige && nu - vorige.eind < 12 * 3600 * 1000) {
-                    plek = vorige.li;
+                    plek = volgende.li;
                     fractie = (nu - vorige.eind) / (volgende.start - vorige.eind);
-                    plek.classList.add('is-onderweg');
+                    plek.classList.add('is-aankomend');
                 }
             }
             fractie = Math.max(0, Math.min(1, fractie));
-            items.forEach(function (it) { if (it.li !== plek) it.li.classList.remove('is-onderweg'); });
+            items.forEach(function (it) { if (it.li !== plek) it.li.classList.remove('is-aankomend'); });
             if (plek) {
                 plek.style.setProperty('--voortgang', fractie.toFixed(3));
                 plek.querySelector('.event-punt').appendChild(marker);
             } else if (marker.parentNode) {
                 marker.remove();
             }
+
+            // Wat al geweest is, gaat achter de knop "Eerdere activiteiten"
+            var aantalVoorbij = 0;
+            items.forEach(function (it) {
+                var weg = it.li.classList.contains('is-voorbij');
+                if (weg) aantalVoorbij++;
+                it.li.classList.toggle('is-verborgen', weg && !toonVorige);
+            });
+            vorigeKnop.hidden = aantalVoorbij === 0;
+            vorigeKnop.textContent = toonVorige ? 'Eerdere activiteiten verbergen' : 'Eerdere activiteiten tonen (' + aantalVoorbij + ')';
+            vorigeKnop.setAttribute('aria-expanded', toonVorige ? 'true' : 'false');
+            document.querySelectorAll('.timeline').forEach(function (ol) {
+                var zichtbaar = Array.prototype.filter.call(ol.children, function (li) { return !li.classList.contains('is-verborgen'); });
+                Array.prototype.forEach.call(ol.children, function (li) { li.classList.remove('is-eerste', 'is-laatste'); });
+                if (zichtbaar.length) {
+                    zichtbaar[0].classList.add('is-eerste');
+                    zichtbaar[zichtbaar.length - 1].classList.add('is-laatste');
+                }
+                var dag = ol.closest('.day');
+                if (dag) dag.classList.toggle('is-verborgen', zichtbaar.length === 0);
+            });
 
             var doel = (huidig || volgende || {}).li;
             if (doel) doel.id = 'nu';
