@@ -157,7 +157,9 @@
                 sp.style.setProperty('--dy', (-20 - Math.random() * 40) + 'px');
                 sp.style.setProperty('--r', (Math.random() * 360) + 'deg');
             }
-            var tok = maak('text', { 'class': 'tok', x: '-58', y: '-30', 'text-anchor': 'middle', 'font-family': 'Bagel Fat One, sans-serif', 'font-size': '26', fill: '#FFD21F', stroke: '#3B0A0D', 'stroke-width': '5', 'paint-order': 'stroke' }, g);
+            // links op de wagen is geen ruimte: dan komt TOK! rechts van de hamer
+            var tokX = x < 330 ? '58' : '-58';
+            var tok = maak('text', { 'class': 'tok', x: tokX, y: '-30', 'text-anchor': 'middle', 'font-family': 'Bagel Fat One, sans-serif', 'font-size': '26', fill: '#FFD21F', stroke: '#3B0A0D', 'stroke-width': '5', 'paint-order': 'stroke' }, g);
             tok.textContent = 'TOK!';
             setTimeout(function () { g.remove(); }, 1000);
         };
