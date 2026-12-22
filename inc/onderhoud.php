@@ -76,8 +76,8 @@ function onderhoud_kop(string $titel, string $bodyKlasse = 'page-onderhoud'): vo
 <title><?= e($titel) ?> – Muggenburger Ukketukkers</title>
 <meta name="theme-color" content="#D7141A">
 <link rel="icon" href="<?= e(url('assets/img/favicon.svg')) ?>" type="image/svg+xml">
-<link rel="stylesheet" href="<?= e(url('assets/css/style.css')) ?>?v=21">
-<script src="<?= e(url('assets/js/main.js')) ?>?v=12" defer></script>
+<link rel="stylesheet" href="<?= e(url('assets/css/style.css')) ?>?v=23">
+<script src="<?= e(url('assets/js/main.js')) ?>?v=14" defer></script>
 </head>
 <body class="<?= e($bodyKlasse) ?>">
 <?php

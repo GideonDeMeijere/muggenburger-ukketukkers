@@ -333,6 +333,21 @@ a:hover { color: var(--rood); }
 .stoet-bouw .is-geland .mug-zwaai { animation: none; }
 @keyframes zwaai { from { transform: rotate(-1.2deg); } to { transform: rotate(1.2deg); } }
 
+/* Opnieuw bouwen: de afgebouwde wagen rijdt weg, een nieuwe lege wagen rijdt voor */
+.stoet-bouw.is-wegrijden .rijdt { animation: bouw-wegrijden 0.9s ease-in forwards; }
+@keyframes bouw-wegrijden { to { transform: translateX(760px); } }
+.stoet-bouw.is-voorrijden .rijdt { animation: bouw-voorrijden 1.1s cubic-bezier(.15, .7, .3, 1) both; }
+@keyframes bouw-voorrijden { from { transform: translateX(-760px); } to { transform: translateX(0); } }
+.stoet-bouw.is-wegrijden .wiel,
+.stoet-bouw.is-voorrijden .wiel { transform-box: fill-box; transform-origin: center; animation: draai 0.5s linear infinite; }
+/* Uitlaatwolk achter de wegrijdende wagen: bollige rookpluimen die opbollen en wegdrijven */
+.stoet-bouw .rookpluim { transform-box: fill-box; transform-origin: center; animation: rookpluim 1.7s ease-out forwards; }
+@keyframes rookpluim {
+    0% { opacity: 0; transform: translate(0, 0) scale(0.3); }
+    18% { opacity: 0.8; }
+    100% { opacity: 0; transform: translate(var(--dx, -45px), var(--dy, -30px)) scale(1.6); }
+}
+
 /* De hamer die een nieuw onderdeel vasttimmert */
 .hamer-arm { transform-box: fill-box; transform-origin: 100% 0; animation: timmer .9s ease-in both; }
 @keyframes timmer {

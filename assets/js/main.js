@@ -303,51 +303,135 @@
             return el;
         };
 
-        // Een houten "tok"-geluidje bij elke hamerslag, zelf opgewekt in de browser (geen bestand nodig)
+        // Geluiden worden in de browser zelf opgewekt (Web Audio), dus geen bestanden nodig.
         var audioCtx = null, ruis = null;
-        var tokGeluid = function () {
+        var metAudio = function (doe) {
             var Ctx = window.AudioContext || window.webkitAudioContext;
             if (!Ctx) return;
             try {
                 if (!audioCtx) {
                     audioCtx = new Ctx();
-                    // Een korte ruisbuffer voor de "klap" van hout op hout
-                    ruis = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.2, audioCtx.sampleRate);
+                    // Een ruisbuffer voor "klappen", uitlaat en motorgerommel
+                    ruis = audioCtx.createBuffer(1, audioCtx.sampleRate, audioCtx.sampleRate);
                     var d = ruis.getChannelData(0);
                     for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
                 }
                 if (audioCtx.state === 'suspended') audioCtx.resume();
-                var nu = audioCtx.currentTime;
-                var uit = audioCtx.createGain();
-                uit.gain.value = 0.35;
-                uit.connect(audioCtx.destination);
+                doe(audioCtx, audioCtx.currentTime);
+            } catch (e) { /* geluid is mooi meegenomen, maar nooit een blokkade */ }
+        };
 
-                // Lage "bonk": toon die snel in toonhoogte zakt
-                var toon = audioCtx.createOscillator();
+        // Houten "tok" bij elke hamerslag
+        var tokGeluid = function () {
+            metAudio(function (ctx, nu) {
+                var uit = ctx.createGain();
+                uit.gain.value = 0.35;
+                uit.connect(ctx.destination);
+
+                var toon = ctx.createOscillator();
                 toon.type = 'triangle';
-                var basis = 150 + Math.random() * 40; // kleine variatie per slag
-                toon.frequency.setValueAtTime(basis, nu);
+                toon.frequency.setValueAtTime(150 + Math.random() * 40, nu);
                 toon.frequency.exponentialRampToValueAtTime(55, nu + 0.09);
-                var g1 = audioCtx.createGain();
+                var g1 = ctx.createGain();
                 g1.gain.setValueAtTime(1, nu);
                 g1.gain.exponentialRampToValueAtTime(0.001, nu + 0.12);
                 toon.connect(g1).connect(uit);
-                toon.start(nu);
-                toon.stop(nu + 0.13);
+                toon.start(nu); toon.stop(nu + 0.13);
 
-                // Korte "tik": gefilterde ruis als aanslag
-                var bron = audioCtx.createBufferSource();
+                var bron = ctx.createBufferSource();
                 bron.buffer = ruis;
-                var filter = audioCtx.createBiquadFilter();
-                filter.type = 'bandpass';
-                filter.frequency.value = 1800;
-                var g2 = audioCtx.createGain();
+                var filter = ctx.createBiquadFilter();
+                filter.type = 'bandpass'; filter.frequency.value = 1800;
+                var g2 = ctx.createGain();
                 g2.gain.setValueAtTime(0.7, nu);
                 g2.gain.exponentialRampToValueAtTime(0.001, nu + 0.05);
                 bron.connect(filter).connect(g2).connect(uit);
-                bron.start(nu);
-                bron.stop(nu + 0.06);
-            } catch (e) { /* geluid is mooi meegenomen, maar nooit een blokkade */ }
+                bron.start(nu); bron.stop(nu + 0.06);
+            });
+        };
+
+        // Hijskraan die de mug laat zakken: een snorrende lier, met een "klunk" als hij landt
+        var kraanGeluid = function () {
+            metAudio(function (ctx, nu) {
+                var duur = 2.4;
+                var uit = ctx.createGain();
+                uit.gain.setValueAtTime(0.0001, nu);
+                uit.gain.exponentialRampToValueAtTime(0.16, nu + 0.2);
+                uit.gain.setValueAtTime(0.16, nu + duur - 0.3);
+                uit.gain.exponentialRampToValueAtTime(0.0001, nu + duur);
+                uit.connect(ctx.destination);
+
+                // Snorrende motor van de lier
+                var motor = ctx.createOscillator();
+                motor.type = 'sawtooth';
+                motor.frequency.setValueAtTime(70, nu);
+                motor.frequency.linearRampToValueAtTime(58, nu + duur);
+                var lp = ctx.createBiquadFilter();
+                lp.type = 'lowpass'; lp.frequency.value = 650;
+                // Tremolo: het ratelende "tik-tik" van de lier
+                var lfo = ctx.createOscillator();
+                lfo.type = 'square'; lfo.frequency.value = 11;
+                var lfoGain = ctx.createGain(); lfoGain.gain.value = 0.5;
+                var trem = ctx.createGain(); trem.gain.value = 0.5;
+                lfo.connect(lfoGain).connect(trem.gain);
+                motor.connect(lp).connect(trem).connect(uit);
+                motor.start(nu); motor.stop(nu + duur);
+                lfo.start(nu); lfo.stop(nu + duur);
+
+                // "Klunk" als de mug landt
+                var klunk = ctx.createOscillator();
+                klunk.type = 'triangle';
+                klunk.frequency.setValueAtTime(140, nu + duur);
+                klunk.frequency.exponentialRampToValueAtTime(50, nu + duur + 0.12);
+                var kg = ctx.createGain();
+                kg.gain.setValueAtTime(0.5, nu + duur);
+                kg.gain.exponentialRampToValueAtTime(0.001, nu + duur + 0.2);
+                klunk.connect(kg).connect(ctx.destination);
+                klunk.start(nu + duur); klunk.stop(nu + duur + 0.2);
+            });
+        };
+
+        // Wegrijdende wagen: een motor die optrekt en in de verte verdwijnt
+        var motorGeluid = function () {
+            metAudio(function (ctx, nu) {
+                var duur = 1.3;
+                var uit = ctx.createGain();
+                uit.gain.setValueAtTime(0.0001, nu);
+                uit.gain.exponentialRampToValueAtTime(0.22, nu + 0.15);
+                uit.gain.exponentialRampToValueAtTime(0.0001, nu + duur);
+                uit.connect(ctx.destination);
+
+                // Grommende motor die optrekt (toonhoogte omhoog)
+                var motor = ctx.createOscillator();
+                motor.type = 'sawtooth';
+                motor.frequency.setValueAtTime(60, nu);
+                motor.frequency.exponentialRampToValueAtTime(190, nu + 0.5);
+                motor.frequency.exponentialRampToValueAtTime(150, nu + duur);
+                var lp = ctx.createBiquadFilter();
+                lp.type = 'lowpass'; lp.frequency.setValueAtTime(900, nu);
+                lp.frequency.exponentialRampToValueAtTime(300, nu + duur); // dempt af: rijdt de verte in
+                // Ronkende cilinders
+                var lfo = ctx.createOscillator();
+                lfo.type = 'square'; lfo.frequency.setValueAtTime(22, nu);
+                lfo.frequency.exponentialRampToValueAtTime(60, nu + 0.5);
+                var lfoGain = ctx.createGain(); lfoGain.gain.value = 0.35;
+                var trem = ctx.createGain(); trem.gain.value = 0.65;
+                lfo.connect(lfoGain).connect(trem.gain);
+                motor.connect(lp).connect(trem).connect(uit);
+                motor.start(nu); motor.stop(nu + duur);
+                lfo.start(nu); lfo.stop(nu + duur);
+
+                // Uitlaatgerommel: ruis eronder
+                var bron = ctx.createBufferSource();
+                bron.buffer = ruis; bron.loop = true;
+                var bp = ctx.createBiquadFilter();
+                bp.type = 'lowpass'; bp.frequency.value = 400;
+                var rg = ctx.createGain();
+                rg.gain.setValueAtTime(0.12, nu);
+                rg.gain.exponentialRampToValueAtTime(0.0001, nu + duur);
+                bron.connect(bp).connect(rg).connect(ctx.destination);
+                bron.start(nu); bron.stop(nu + duur);
+            });
         };
 
         // Hamer, "TOK!" en spaanders op de bovenkant van het nieuwe onderdeel
@@ -382,14 +466,65 @@
             if (metHamer) { tokGeluid(); timmer(els); }
         };
 
-        var opnieuw = function () {
+        // Een bollige rookpluim: tros overlappende cirkels die samen een wolkvorm maken
+        var pluimVorm = [[0, 0, 19], [-16, 4, 14], [16, 5, 14], [-9, -11, 14], [10, -10, 13], [0, 10, 13]];
+        var wolkje = function (laag, cx, cy, kleur, i) {
+            var g = maak('g', { 'class': 'rookpluim' }, laag);
+            pluimVorm.forEach(function (p) {
+                maak('circle', { cx: cx + p[0], cy: cy + p[1], r: p[2], fill: kleur }, g);
+            });
+            g.style.setProperty('--dx', (-35 - Math.random() * 55) + 'px');
+            g.style.setProperty('--dy', (-18 - Math.random() * 42) + 'px');
+            g.style.animationDelay = (i * 0.16) + 's';
+        };
+
+        // De uitlaatwolk achter de wagen (blijft staan terwijl de wagen wegrijdt)
+        var uitlaatwolk = function () {
+            if (reduceMotion) return;
+            var laag = maak('g', { 'class': 'uitlaat', 'aria-hidden': 'true' }, bouwStoet);
+            var grijs = ['#aba299', '#938a81', '#c2bab1'];
+            for (var i = 0; i < 3; i++) wolkje(laag, 168 + i * 7, 302 - i * 4, grijs[i], i);
+            setTimeout(function () { laag.remove(); }, 1900);
+        };
+
+        // Leeg de wagen weer tot het kale onderstel
+        var leegmaken = function () {
             bouwStoet.querySelectorAll('.b.is-gebouwd').forEach(function (el) {
                 if (el.getAttribute('data-stap') !== '0') el.classList.remove('is-gebouwd');
             });
             if (mugKabel) mugKabel.classList.remove('is-geland');
             stap = 0;
-            knop.textContent = 'Timmer erop los!';
-            status.textContent = startTekst;
+        };
+
+        // De afgebouwde wagen rijdt weg, daarna rijdt een nieuwe lege wagen voor
+        var opnieuw = function () {
+            if (reduceMotion) {
+                leegmaken();
+                knop.textContent = 'Timmer erop los!';
+                status.textContent = startTekst;
+                return;
+            }
+            bezig = true;
+            knop.disabled = true;
+            status.textContent = 'Daar gaat de wagen de optocht in. Alaaf!';
+            uitlaatwolk();
+            motorGeluid();
+            bouwStoet.classList.add('is-wegrijden');
+            setTimeout(function () {
+                // Kar is weg: leeg het onderstel en zet een nieuwe wagen links klaar
+                leegmaken();
+                bouwStoet.classList.remove('is-wegrijden');
+                bouwStoet.classList.add('is-voorrijden');
+                void bouwStoet.offsetWidth; // forceer een herberekening, zodat de nieuwe wagen echt links begint
+                status.textContent = 'Daar komt een nieuwe wagen aan…';
+                setTimeout(function () {
+                    bouwStoet.classList.remove('is-voorrijden');
+                    knop.textContent = 'Timmer erop los!';
+                    status.textContent = startTekst;
+                    knop.disabled = false;
+                    bezig = false;
+                }, 1100);
+            }, 900);
         };
 
         knop.addEventListener('click', function () {
@@ -397,22 +532,25 @@
             if (stap >= laatste) { opnieuw(); return; }
             stap++;
             bezig = true;
-            setTimeout(function () { bezig = false; }, reduceMotion ? 0 : 350);
 
             if (stap < laatste) {
+                setTimeout(function () { bezig = false; }, reduceMotion ? 0 : 350);
                 toon(stap, true);
                 status.textContent = 'Stap ' + stap + ' van ' + laatste + ': ' + meldingen[stap];
                 if (stap === laatste - 1) knop.textContent = 'Zet de mug erop!';
                 return;
             }
 
-            // Laatste stap: de mug zakt aan de kabel op het dak
+            // Laatste stap: de mug zakt aan de kabel op het dak. De knop blijft
+            // geblokkeerd tot de wagen echt af is, zodat "opnieuw" niet te vroeg start.
             status.textContent = meldingen[laatste];
             if (mugKabel) mugKabel.classList.add('is-geland');
+            kraanGeluid();
             setTimeout(function () {
                 status.textContent = 'Klaar! Dank je wel voor het bouwen. De website zelf is nog even in aanbouw.';
                 knop.textContent = 'Nog een keer bouwen';
                 strooiConfetti();
+                bezig = false;
             }, reduceMotion ? 0 : 2700);
         });
 
