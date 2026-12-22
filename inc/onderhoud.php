@@ -47,7 +47,7 @@ function maintenance_gate(): void
 <meta name="theme-color" content="#D7141A">
 <link rel="icon" href="<?= e(url('assets/img/favicon.svg')) ?>" type="image/svg+xml">
 <link rel="stylesheet" href="<?= e(url('assets/css/style.css')) ?>?v=18">
-<script src="<?= e(url('assets/js/main.js')) ?>?v=9" defer></script>
+<script src="<?= e(url('assets/js/main.js')) ?>?v=10" defer></script>
 </head>
 <body class="page-onderhoud">
 <main class="onderhoud">

@@ -75,6 +75,17 @@
             if (u >= 24) return Math.round(u / 24) === 1 ? '1 dag' : Math.round(u / 24) + ' dagen';
             return u + ' uur' + (r ? ' en ' + r + ' min' : '');
         };
+        // "over 25 min", "om 19:30" of "morgen om 10:00"; verder weg: niets (daar is de aftelklok voor)
+        var wanneerTekst = function (start, nu) {
+            var verschil = start - nu;
+            if (verschil < 60 * 60000) return 'over ' + minuten(verschil);
+            var tijd = ('0' + start.getHours()).slice(-2) + ':' + ('0' + start.getMinutes()).slice(-2);
+            var dag = function (d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
+            var dagen = Math.round((dag(start) - dag(nu)) / 86400000);
+            if (dagen === 0) return 'om ' + tijd;
+            if (dagen === 1) return 'morgen om ' + tijd;
+            return null;
+        };
         var label = function (li, tekst, soort) {
             var el = li.querySelector('.event-status');
             if (!tekst) { if (el) el.remove(); return; }
@@ -107,7 +118,8 @@
             if (huidig) label(huidig.li, 'Nu bezig', 'nu');
             if (volgende && volgende !== huidig) {
                 volgende.li.classList.add('is-volgende');
-                label(volgende.li, (huidig ? 'Hierna' : 'Straks') + ', over ' + minuten(volgende.start - nu), 'volgende');
+                var wanneer = wanneerTekst(volgende.start, nu);
+                if (wanneer) label(volgende.li, (huidig ? 'Hierna, ' : 'Straks, ') + wanneer, 'volgende');
             }
 
             // Het meelopende bolletje: binnen de huidige activiteit, of onderweg naar de volgende
