@@ -66,7 +66,23 @@ function site_url(string $path = ''): string
         $local = preg_match('/^(localhost|127\.0\.0\.1)(:\d+)?$/', $host) === 1;
         $base = ($local ? 'http://' : 'https://') . $host . rtrim((string) config('base_url', ''), '/');
     }
-    return rtrim($base, '/') . '/' . ltrim($path, '/');
+    return rtrim($base, '/') . '/' . mooi_pad(ltrim($path, '/'));
+}
+
+/**
+ * Maak van een bestandsnaam een net adres: 'planning.php' wordt 'planning', 'index.php' wordt ''
+ * en 'nieuws.php?id=5' wordt 'nieuws/5'. De regels in .htaccess vertalen het terug.
+ */
+function mooi_pad(string $pad): string
+{
+    $pad = preg_replace([
+        '~^nieuws\.php\?id=(\d+)(?=$|#)~',
+        '~^fotos\.php\?album=(\d+)(?=$|#)~',
+        '~^planning\.php\?archief(=1)?(?=$|#)~',
+        '~^(admin/)?index\.php(?=$|[?#])~',
+        '~^((?:admin/)?[a-z0-9-]+)\.php(?=$|[?#])~',
+    ], ['nieuws/$1', 'fotos/$1', 'planning/archief', '$1', '$1'], $pad, 1);
+    return (string) $pad;
 }
 
 /** Kort een tekst in tot hooguit $max tekens (veilig voor UTF-8, ook zonder mbstring). */
@@ -82,7 +98,7 @@ function kort(string $tekst, int $max): string
 /** Bouw een URL relatief aan de hoofdmap van de site. */
 function url(string $path = ''): string
 {
-    return rtrim((string) config('base_url', ''), '/') . '/' . ltrim($path, '/');
+    return rtrim((string) config('base_url', ''), '/') . '/' . mooi_pad(ltrim($path, '/'));
 }
 
 function e(?string $value): string

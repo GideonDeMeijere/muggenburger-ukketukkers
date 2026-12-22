@@ -15,6 +15,34 @@ ErrorDocument 404 /404.php
     # robots.txt en sitemap.xml worden door PHP gemaakt
     RewriteRule ^robots\.txt$ robots.php [L]
     RewriteRule ^sitemap\.xml$ sitemap.php [L]
+
+    # Nette adressen: /planning in plaats van /planning.php (zie mooi_pad() in inc/bootstrap.php)
+    # Oude adressen met .php gaan door naar het nette adres; formulieren (POST) blijven ongemoeid
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteCond %{THE_REQUEST} ^[A-Z]+\s[^?\s]*\.php[?\s]
+    RewriteRule ^(admin/)?index\.php$ /$1 [R=301,L]
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteCond %{THE_REQUEST} ^[A-Z]+\s[^?\s]*\.php[?\s]
+    RewriteCond %{QUERY_STRING} ^id=(\d+)$
+    RewriteRule ^nieuws\.php$ /nieuws/%1? [R=301,L]
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteCond %{THE_REQUEST} ^[A-Z]+\s[^?\s]*\.php[?\s]
+    RewriteCond %{QUERY_STRING} ^album=(\d+)$
+    RewriteRule ^fotos\.php$ /fotos/%1? [R=301,L]
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteCond %{THE_REQUEST} ^[A-Z]+\s[^?\s]*\.php[?\s]
+    RewriteCond %{QUERY_STRING} ^archief(=1)?$
+    RewriteRule ^planning\.php$ /planning/archief? [R=301,L]
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteCond %{THE_REQUEST} ^[A-Z]+\s[^?\s]*\.php[?\s]
+    RewriteRule ^(planning|fotos|nieuws|sponsors|over-ons|admin/(planning|fotos|nieuws|sponsors|teksten|gebruikers|login))\.php$ /$1 [R=301,L]
+    # Een schuine streep te veel: /planning/ wordt /planning
+    RewriteRule ^(planning|fotos|nieuws|sponsors|over-ons|admin/(planning|fotos|nieuws|sponsors|teksten|gebruikers|login))/$ /$1 [R=301,L]
+    # Nette adressen openen het juiste bestand
+    RewriteRule ^nieuws/(\d+)$ nieuws.php?id=$1 [L]
+    RewriteRule ^fotos/(\d+)$ fotos.php?album=$1 [L]
+    RewriteRule ^planning/archief$ planning.php?archief=1 [L]
+    RewriteRule ^(planning|fotos|nieuws|sponsors|over-ons|admin/(planning|fotos|nieuws|sponsors|teksten|gebruikers|login|logout))$ $1.php [L]
 </IfModule>
 
 <FilesMatch "^(config\.local\.php|config\.example\.php|README\.md|\.user\.ini|\.git.*)$">

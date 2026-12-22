@@ -33,7 +33,7 @@ Ga naar `/admin/` of klik op "Beheer" onderaan de site.
 ## Lokaal testen
 
 ```bash
-php -S localhost:8080
+php -S localhost:8080 inc/router.php
 ```
 
 Je hebt daarvoor een lokale MySQL- of MariaDB-database nodig. Open daarna http://localhost:8080 en volg de installatie.
