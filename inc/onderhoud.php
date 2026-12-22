@@ -21,11 +21,16 @@ function visitor_is_admin(): bool
     return !empty($_SESSION['user_id']);
 }
 
-/** Toon de onderhoudspagina aan gewone bezoekers en stop daarna. */
+/** Toon de onderhoudspagina (of de slagboom) aan gewone bezoekers en stop daarna. */
 function maintenance_gate(): void
 {
     if (!maintenance_on() || visitor_is_admin()) {
         return;
+    }
+
+    // Alleen de voorpagina is de bouwplaats; op alle andere pagina's gaat de slagboom dicht
+    if (basename((string) ($_SERVER['SCRIPT_NAME'] ?? '')) !== 'index.php') {
+        onderhoud_404(true);
     }
 
     require_once __DIR__ . '/layout.php';
@@ -83,15 +88,23 @@ function onderhoud_kop(string $titel, string $bodyKlasse = 'page-onderhoud'): vo
 <?php
 }
 
-/** Niet gevonden terwijl de onderhoudspagina aanstaat: de wagen met pech, in onderhoudsstijl. */
-function onderhoud_404(): void
+/**
+ * De slagboom, terwijl de onderhoudspagina aanstaat. Een pagina die wel bestaat krijgt status 503
+ * (tijdelijk dicht) in plaats van 404, anders halen zoekmachines hem uit de resultaten.
+ */
+function onderhoud_404(bool $bestaat = false): void
 {
     require_once __DIR__ . '/layout.php';
     require_once __DIR__ . '/stoet.php';
 
-    http_response_code(404);
+    if ($bestaat) {
+        http_response_code(503);
+        header('Retry-After: 3600');
+    } else {
+        http_response_code(404);
+    }
     header('X-Robots-Tag: noindex');
-    onderhoud_kop('Pagina niet gevonden', 'page-pech-onderhoud');
+    onderhoud_kop($bestaat ? 'Nog even dicht' : 'Pagina niet gevonden', 'page-pech-onderhoud');
     ?>
 <header class="site-header">
     <a class="brand" href="<?= e(url('index.php')) ?>">
@@ -105,7 +118,7 @@ function onderhoud_404(): void
         <p class="pech-code" aria-hidden="true">404</p>
         <h1>Netjes geprobeerd, maar om het onderhoud kom je niet heen!</h1>
         <p>Dacht je via een ander adres stiekem langs de onderhoudspagina te glippen? Elke achterdeur zit op slot en de Raad van Elf houdt de wacht. Zelfs de polonaise wordt hier teruggestuurd.</p>
-        <p>Deze pagina bestaat niet, en de rest van de website is nog in aanbouw. Ga terug naar de bouwplaats en timmer mee aan de hoofdwagen. Hoe sneller die af is, hoe sneller de deuren opengaan.</p>
+        <p><?= $bestaat ? 'Deze pagina gaat pas open als de hele website klaar is.' : 'Deze pagina bestaat niet, en de rest van de website is nog in aanbouw.' ?> Ga terug naar de bouwplaats en timmer mee aan de hoofdwagen. Hoe sneller die af is, hoe sneller de deuren opengaan.</p>
         <p class="pech-knoppen"><a class="btn btn-red" href="<?= e(url('index.php')) ?>">Terug naar de bouwplaats</a></p>
     </div>
     <div class="pech-plaat"><?= slagboom_svg() ?></div>
