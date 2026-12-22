@@ -1042,10 +1042,27 @@ a:hover { color: var(--rood); }
 
 .bericht-datum { margin: 0; font-weight: 700; }
 
-/* Een bericht leest als één kolom: kop, foto en tekst op dezelfde lijn */
-.bericht-kop > *,
-.bericht-kolom { max-width: 46rem; margin-inline: auto; }
-.bericht-kop h1 { font-size: clamp(2rem, 1.4rem + 2.6vw, 3.2rem); line-height: 1.05; }
+/* Een bericht: foto en tekst links, de agenda en ander nieuws ernaast (op de telefoon eronder) */
+.bericht { display: grid; gap: 3rem; }
+.bericht-kolom { min-width: 0; max-width: 46rem; }
+.bericht-zij { display: grid; gap: 2.5rem; align-content: start; }
+@media (min-width: 960px) {
+    .bericht { grid-template-columns: minmax(0, 46rem) minmax(18rem, 1fr); align-items: start; }
+    .bericht-zij { position: sticky; top: 6rem; }
+}
+.zij-agenda, .zij-nieuws ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.9rem; }
+.zij-agenda li { display: flex; gap: 0.9rem; align-items: center; }
+.zij-agenda li > p { margin: 0; line-height: 1.35; }
+.zij-agenda .upcoming-date { width: 3.4rem; line-height: 1; }
+.zij-agenda .upcoming-day { font-size: 1.5rem; }
+@media (max-width: 959px) { .bericht-zij .fact-card { transform: none; } }
+.zij-knop { margin: 1.4rem 0 0.2rem; }
+.zij-nieuws h2 { font-size: var(--t-lg); }
+.zij-nieuws li { padding-bottom: 0.9rem; border-bottom: 2px dashed rgba(59, 10, 13, 0.35); }
+.zij-nieuws li:last-child { border-bottom: 0; }
+.zij-nieuws a { display: block; padding-block: 0.3rem; font-weight: 800; }
+.zij-nieuws span { font-size: var(--t-sm); }
+.bericht-kop h1 { max-width: 22ch; font-size: clamp(2.2rem, 1.4rem + 3.4vw, 4rem); line-height: 1.05; }
 .bericht-kolom .prose > * { max-width: none; }
 .bericht-kolom .prose { font-size: 1.125rem; line-height: 1.65; }
 .bericht-kolom .prose p { margin: 0 0 1.1em; }
