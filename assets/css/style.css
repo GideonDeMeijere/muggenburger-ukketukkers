@@ -431,7 +431,7 @@ a:hover { color: var(--rood); }
 }
 .empty-fb p { margin: 0; }
 .empty-fb p + p { margin-top: 1.1rem; }
-.fb-meer { margin: 0 0 1.5rem; font-weight: 600; }
+.fb-meer { margin: 2.5rem 0 0; font-weight: 600; }
 
 /* ---------- Binnenkort ---------- */
 

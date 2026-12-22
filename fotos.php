@@ -78,8 +78,6 @@ page_header("Foto's", 'fotos', "Foto's van carnaval in Muggenburg: optochten, de
             <p>Er staan hier nog geen foto's. Op onze Facebook vind je de foto's van de afgelopen jaren: optochten, de sleuteloverdracht en meer.</p>
             <?php if ($facebook): ?><p><a class="btn" href="<?= e($facebook) ?>" rel="noopener" target="_blank">Bekijk de foto's op Facebook</a></p><?php endif; ?>
         </div>
-    <?php elseif ($facebook): ?>
-        <p class="fb-meer">Nog meer foto's? <a href="<?= e($facebook) ?>" rel="noopener" target="_blank">Bekijk ze op onze Facebook</a>.</p>
     <?php endif; ?>
     <?php foreach ($byYear as $year => $items): ?>
         <h2 class="year-head"><?= (int) $year ?></h2>
@@ -99,5 +97,8 @@ page_header("Foto's", 'fotos', "Foto's van carnaval in Muggenburg: optochten, de
             <?php endforeach; ?>
         </div>
     <?php endforeach; ?>
+    <?php if ($byYear && $facebook): ?>
+        <p class="fb-meer">Nog meer foto's? <a href="<?= e($facebook) ?>" rel="noopener" target="_blank">Bekijk ze op onze Facebook</a>.</p>
+    <?php endif; ?>
 </section>
 <?php page_footer();
