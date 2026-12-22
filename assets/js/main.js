@@ -36,6 +36,108 @@
         }).observe(rijdend);
     }
 
+    /* ---------- Programma als tijdlijn: waar zijn we nu? ---------- */
+    var activiteiten = Array.prototype.slice.call(document.querySelectorAll('.timeline .event[data-start]'));
+    if (activiteiten.length) {
+        // ?nu=2027-02-05T14:30 laat zien hoe de tijdlijn er op dat moment uitziet (handig om te testen)
+        var nuParam = new URLSearchParams(location.search).get('nu');
+        var nepNu = nuParam ? new Date(nuParam) : null;
+        var items = activiteiten.map(function (li, i) {
+            var start = new Date(li.dataset.start);
+            var eind = li.dataset.eind ? new Date(li.dataset.eind) : null;
+            if (!eind) {
+                var volgende = activiteiten[i + 1];
+                // Zonder eindtijd: twee uur, of tot de volgende activiteit als die eerder begint
+                eind = new Date(start.getTime() + 2 * 3600 * 1000);
+                if (volgende && volgende.dataset.dag === li.dataset.dag && new Date(volgende.dataset.start) < eind) {
+                    eind = new Date(volgende.dataset.start);
+                }
+            }
+            return { li: li, start: start, eind: eind };
+        });
+        var marker = document.createElement('span');
+        marker.className = 'tijdlijn-marker';
+        marker.setAttribute('aria-hidden', 'true');
+        var gescrold = false;
+
+        var minuten = function (ms) {
+            var m = Math.round(ms / 60000);
+            if (m < 60) return m + ' min';
+            var u = Math.floor(m / 60), r = m % 60;
+            if (u >= 24) return Math.round(u / 24) === 1 ? '1 dag' : Math.round(u / 24) + ' dagen';
+            return u + ' uur' + (r ? ' en ' + r + ' min' : '');
+        };
+        var label = function (li, tekst, soort) {
+            var el = li.querySelector('.event-status');
+            if (!tekst) { if (el) el.remove(); return; }
+            if (!el) {
+                el = document.createElement('span');
+                li.querySelector('.event-body').prepend(el);
+            }
+            el.className = 'event-status event-status-' + soort;
+            el.textContent = tekst;
+        };
+
+        var werkBij = function () {
+            var nu = nepNu || new Date();
+            var huidig = null, volgende = null;
+            items.forEach(function (it) {
+                var li = it.li;
+                li.classList.remove('is-voorbij', 'is-nu', 'is-volgende');
+                li.removeAttribute('id');
+                li.style.removeProperty('--voortgang');
+                label(li, '');
+                if (nu >= it.eind) {
+                    li.classList.add('is-voorbij');
+                } else if (nu >= it.start) {
+                    li.classList.add('is-nu');
+                    if (!huidig) huidig = it;
+                } else if (!volgende) {
+                    volgende = it;
+                }
+            });
+            if (huidig) label(huidig.li, 'Nu bezig', 'nu');
+            if (volgende && volgende !== huidig) {
+                volgende.li.classList.add('is-volgende');
+                label(volgende.li, (huidig ? 'Hierna' : 'Straks') + ', over ' + minuten(volgende.start - nu), 'volgende');
+            }
+
+            // Het meelopende bolletje: binnen de huidige activiteit, of onderweg naar de volgende
+            var plek = null, fractie = 0;
+            if (huidig) {
+                plek = huidig.li;
+                fractie = (nu - huidig.start) / (huidig.eind - huidig.start);
+            } else if (volgende) {
+                var vorige = items[items.indexOf(volgende) - 1];
+                if (vorige && nu - vorige.eind < 12 * 3600 * 1000) {
+                    plek = vorige.li;
+                    fractie = (nu - vorige.eind) / (volgende.start - vorige.eind);
+                    plek.classList.add('is-onderweg');
+                }
+            }
+            fractie = Math.max(0, Math.min(1, fractie));
+            items.forEach(function (it) { if (it.li !== plek) it.li.classList.remove('is-onderweg'); });
+            if (plek) {
+                plek.style.setProperty('--voortgang', fractie.toFixed(3));
+                plek.querySelector('.event-punt').appendChild(marker);
+            } else if (marker.parentNode) {
+                marker.remove();
+            }
+
+            var doel = (huidig || volgende || {}).li;
+            if (doel) doel.id = 'nu';
+            if (!gescrold && doel && location.hash === '#nu') {
+                gescrold = true;
+                // Pas scrollen als lettertypes en afbeeldingen er zijn, anders verspringt de pagina nog
+                var scrol = function () { doel.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' }); };
+                var klaar = function () { (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () { setTimeout(scrol, 50); }); };
+                if (document.readyState === 'complete') klaar(); else window.addEventListener('load', klaar);
+            }
+        };
+        werkBij();
+        if (!nepNu) setInterval(werkBij, 30000);
+    }
+
     /* ---------- Aftelklok ---------- */
     var countdown = document.querySelector('.countdown');
     if (countdown) {
@@ -56,7 +158,20 @@
                 if (!endDate || now <= endDate) {
                     countdown.classList.add('is-live');
                     heading.textContent = 'Het is carnaval in Muggenburg. Alaaf!';
-                    dateLine.textContent = 'Kijk in het programma waar we nu zijn.';
+                    var programma = countdown.dataset.programma || 'planning.php#nu';
+                    dateLine.textContent = 'Kijk in ';
+                    var link = document.createElement('a');
+                    link.href = programma;
+                    link.textContent = 'het programma';
+                    dateLine.append(link, ' waar we nu zijn.');
+                    if (!countdown.querySelector('.countdown-knop')) {
+                        var knop = document.createElement('p');
+                        knop.className = 'countdown-knop';
+                        knop.innerHTML = '<a class="btn btn-red"></a>';
+                        knop.firstChild.href = programma;
+                        knop.firstChild.textContent = 'Naar het programma';
+                        dateLine.after(knop);
+                    }
                 } else {
                     heading.textContent = 'Tot het volgende carnaval!';
                     dateLine.textContent = 'De nieuwe datum volgt snel.';

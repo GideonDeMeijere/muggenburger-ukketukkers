@@ -92,8 +92,8 @@ function page_header(string $title, string $active = '', string $description = '
 <meta name="theme-color" content="#D7141A">
 <link rel="icon" href="<?= e(url('assets/img/favicon.svg')) ?>" type="image/svg+xml">
 <link rel="preload" href="<?= e(url('assets/fonts/bagel-fat-one-latin.woff2')) ?>" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="<?= e(url('assets/css/style.css')) ?>?v=14">
-<script src="<?= e(url('assets/js/main.js')) ?>?v=7" defer></script>
+<link rel="stylesheet" href="<?= e(url('assets/css/style.css')) ?>?v=15">
+<script src="<?= e(url('assets/js/main.js')) ?>?v=8" defer></script>
 </head>
 <body class="page-<?= e($active) ?>">
 <a class="skip-link" href="#inhoud">Direct naar de inhoud</a>
@@ -287,9 +287,19 @@ function nieuws_kaart(array $b): void
 function event_item(array $event): void
 {
     $time = time_range($event['start_tijd'], $event['eind_tijd']);
+    $tz = new DateTimeZone('Europe/Amsterdam');
+    $start = new DateTimeImmutable($event['datum'] . ' ' . ($event['start_tijd'] ?: '00:00:00'), $tz);
+    $eind = $event['eind_tijd'] ? new DateTimeImmutable($event['datum'] . ' ' . $event['eind_tijd'], $tz) : null;
+    if (!$event['start_tijd']) {
+        $eind = new DateTimeImmutable($event['datum'] . ' 23:59:59', $tz);
+    }
+    if ($eind !== null && $eind <= $start) {
+        $eind = $eind->modify('+1 day'); // loopt door na middernacht
+    }
     ?>
-    <li class="event<?= $event['uitgelicht'] ? ' event-featured' : '' ?>">
+    <li class="event<?= $event['uitgelicht'] ? ' event-featured' : '' ?>" data-start="<?= e($start->format('c')) ?>"<?= $eind ? ' data-eind="' . e($eind->format('c')) . '"' : '' ?> data-dag="<?= e($event['datum']) ?>">
         <span class="event-time"><?= $time !== '' ? e($time) : 'Hele dag' ?></span>
+        <span class="event-punt" aria-hidden="true"></span>
         <div class="event-body">
             <h3 class="event-title"><?= e($event['titel']) ?></h3>
             <?php if ($event['locatie'] !== ''): ?><p class="event-place"><?= e($event['locatie']) ?></p><?php endif; ?>

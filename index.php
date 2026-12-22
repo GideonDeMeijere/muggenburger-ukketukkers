@@ -26,7 +26,7 @@ page_header('Home', 'home', '', '', array_map('event_schema', $upcoming));
 </section>
 
 <?php if ($start !== ''): ?>
-<section class="countdown" data-start="<?= e($start) ?>" data-end="<?= e($eind) ?>" aria-live="polite">
+<section class="countdown" data-programma="<?= e(url('planning.php#nu')) ?>" data-start="<?= e($start) ?>" data-end="<?= e($eind) ?>" aria-live="polite">
     <h2 class="countdown-heading">Nog even en Schagen is Muggenburg</h2>
     <div class="countdown-clock" hidden>
         <p><span data-unit="d">0</span> dagen</p>
