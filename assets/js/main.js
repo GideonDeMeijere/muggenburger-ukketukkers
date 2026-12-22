@@ -394,7 +394,7 @@
         // Wegrijdende wagen: een motor die optrekt en in de verte verdwijnt
         var motorGeluid = function () {
             metAudio(function (ctx, nu) {
-                var duur = 1.3;
+                var duur = 1.5;
                 var uit = ctx.createGain();
                 uit.gain.setValueAtTime(0.0001, nu);
                 uit.gain.exponentialRampToValueAtTime(0.22, nu + 0.15);
@@ -524,7 +524,7 @@
                     knop.disabled = false;
                     bezig = false;
                 }, 1100);
-            }, 900);
+            }, 1500);
         };
 
         knop.addEventListener('click', function () {

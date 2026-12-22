@@ -334,7 +334,7 @@ a:hover { color: var(--rood); }
 @keyframes zwaai { from { transform: rotate(-1.2deg); } to { transform: rotate(1.2deg); } }
 
 /* Opnieuw bouwen: de afgebouwde wagen rijdt weg, een nieuwe lege wagen rijdt voor */
-.stoet-bouw.is-wegrijden .rijdt { animation: bouw-wegrijden 0.9s ease-in forwards; }
+.stoet-bouw.is-wegrijden .rijdt { animation: bouw-wegrijden 1.5s ease-in forwards; }
 @keyframes bouw-wegrijden { to { transform: translateX(760px); } }
 .stoet-bouw.is-voorrijden .rijdt { animation: bouw-voorrijden 1.1s cubic-bezier(.15, .7, .3, 1) both; }
 @keyframes bouw-voorrijden { from { transform: translateX(-760px); } to { transform: translateX(0); } }

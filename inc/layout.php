@@ -100,8 +100,8 @@ function page_header(string $title, string $active = '', string $description = '
 <meta name="theme-color" content="#D7141A">
 <link rel="icon" href="<?= e(url('assets/img/favicon.svg')) ?>" type="image/svg+xml">
 <link rel="preload" href="<?= e(url('assets/fonts/bagel-fat-one-latin.woff2')) ?>" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="<?= e(url('assets/css/style.css')) ?>?v=23">
-<script src="<?= e(url('assets/js/main.js')) ?>?v=14" defer></script>
+<link rel="stylesheet" href="<?= e(url('assets/css/style.css')) ?>?v=24">
+<script src="<?= e(url('assets/js/main.js')) ?>?v=15" defer></script>
 </head>
 <body class="page-<?= e($active) ?>">
 <a class="skip-link" href="#inhoud">Direct naar de inhoud</a>
