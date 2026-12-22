@@ -205,13 +205,16 @@ function stoet_svg(string $jaren = '', bool $bouwen = false): string
 
     return '<svg class="' . $klasse . '" focusable="false" viewBox="' . $viewBox . '" role="img" aria-label="' . $tekst . ', rijdend door Muggenburg">'
         . '<defs><linearGradient id="stoet-rand-kleur"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".12" stop-color="#fff"/><stop offset=".88" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
-        . '<mask id="stoet-rand" maskUnits="userSpaceOnUse" x="110" y="-50" width="640" height="430"><rect x="110" y="-50" width="640" height="430" fill="url(#stoet-rand-kleur)"/></mask></defs>'
+        . '<mask id="stoet-rand" maskUnits="userSpaceOnUse" x="110" y="-50" width="640" height="430"><rect x="110" y="-50" width="640" height="430" fill="url(#stoet-rand-kleur)"/></mask>'
+        // De wagen rijdt uit dezelfde vervaging als de straat; die schuift opzij als hij er bijna is
+        . '<linearGradient id="stoet-inrit-kleur" gradientUnits="userSpaceOnUse" x1="110" y1="0" x2="187" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient>'
+        . '<mask id="stoet-inrit" maskUnits="userSpaceOnUse" x="110" y="-200" width="900" height="700"><rect class="inrit-vlak" x="110" y="-200" width="1100" height="700" fill="url(#stoet-inrit-kleur)"/></mask></defs>'
         . '<g class="decor" mask="url(#stoet-rand)" aria-hidden="true">'
         . '<g class="gevels">' . $strook($gevels) . '</g>'
         . '<g class="lantaarns">' . $strook($lantaarns) . '</g>'
         . $weg . $strepen
         . '</g>'
-        . '<g class="rijdt"><g class="hobbel">' . $w . '</g></g></svg>';
+        . '<g class="inrit"><g class="rijdt"><g class="hobbel">' . $w . '</g></g></g></svg>';
 }
 
 /** De hoofdwagen met pech, voor de 404-pagina: uit elkaar op de weg. */

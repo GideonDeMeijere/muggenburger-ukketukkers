@@ -286,9 +286,12 @@ a:hover { color: var(--rood); }
 
 /* De wagen rijdt binnen zodra hij in beeld komt; de lampjes knipperen. */
 @media (prefers-reduced-motion: no-preference) {
-    .stoet.is-wachtend .rijdt { transform: translateX(-1100px); }
+    .stoet.is-wachtend .inrit, .stoet.is-rijdend .inrit { mask: url(#stoet-inrit); }
+    .stoet.is-rijdend .inrit-vlak { animation: inrit-open 3.2s ease-in-out both; }
+    @keyframes inrit-open { 0%, 45% { transform: none; } 90%, 100% { transform: translateX(-90px); } }
+    .stoet.is-wachtend .rijdt { transform: translateX(-660px); }
     .stoet.is-rijdend .rijdt { animation: rijd 3.2s cubic-bezier(.15, .7, .3, 1) both; }
-    @keyframes rijd { from { transform: translateX(-1100px); } }
+    @keyframes rijd { from { transform: translateX(-660px); } }
     .stoet .lamp:nth-child(odd) { animation: lamp 1.8s steps(1) infinite; }
     .stoet .lamp:nth-child(even) { animation: lamp 1.8s -0.9s steps(1) infinite; }
     @keyframes lamp { 50% { fill: #FF8A00; } }

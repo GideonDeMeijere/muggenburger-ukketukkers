@@ -18,6 +18,9 @@
     var stoet = document.querySelector('.stoet:not(.stoet-bouw):not(.stoet-pech)');
     if (stoet && !reduceMotion && 'IntersectionObserver' in window) {
         stoet.classList.add('is-wachtend');
+        stoet.querySelector('.rijdt').addEventListener('animationend', function (ev) {
+            if (ev.animationName === 'rijd') stoet.classList.remove('is-rijdend');
+        });
         var observer = new IntersectionObserver(function (entries) {
             if (entries[0].isIntersecting) {
                 stoet.classList.remove('is-wachtend');
