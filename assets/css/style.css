@@ -505,6 +505,9 @@ a:hover { color: var(--rood); }
     font-weight: 600;
     max-width: var(--measure);
 }
+.empty-fb p { margin: 0; }
+.empty-fb p + p { margin-top: 1.1rem; }
+.fb-meer { margin: 0 0 1.5rem; font-weight: 600; }
 
 /* ---------- Binnenkort ---------- */
 
