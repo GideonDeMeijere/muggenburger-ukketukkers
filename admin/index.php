@@ -61,7 +61,7 @@ admin_header('Hoi ' . explode(' ', $user['naam'])[0] . '!', 'dashboard');
     </a>
     <a class="card" href="teksten.php">
         <span class="card-number"><?= e(setting('editie')) ?>e</span>
-        <span class="card-label">editie, start <?= e(nl_date(setting('carnaval_start', 'now'), 'short')) ?></span>
+        <span class="card-label">editie<?= carnaval_start() !== null ? ', start ' . e(nl_date(date('Y-m-d', carnaval_start()), 'short')) : '' ?></span>
         <span class="card-action">Teksten en datum aanpassen</span>
     </a>
 </div>

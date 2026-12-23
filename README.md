@@ -9,6 +9,7 @@ Gemaakt in gewone **PHP 8 + MySQL**, zonder framework en zonder build-stap. Werk
 1. **Koppel de git-repository** aan de hosting, zodat de bestanden in de webmap (`public_html`, `www` of `httpdocs`) komen te staan.
 2. **Maak een MySQL-database aan** in het controlepaneel van de hosting. Noteer de databasenaam, de gebruiker en het wachtwoord.
 3. **Ga naar je website** (bijvoorbeeld `https://www.ukketukkers.nl`). Je wordt vanzelf naar de installatie gestuurd:
+   - vul de installatiecode in. Die staat op de server in `installatiecode.php`, naast `index.php`. Zo kan alleen iemand met toegang tot de bestanden de site installeren. Het bestand verdwijnt vanzelf als de installatie klaar is.
    - vul de databasegegevens in. Daarmee wordt `config.local.php` aangemaakt. Lukt dat niet, dan laat de installatie zien wat je zelf in dat bestand moet zetten.
    - maak het eerste beheerdersaccount aan.
 4. **Verwijder daarna de map `install`** van de server. Hij doet na de installatie niets meer, maar weg is veiliger.
@@ -38,6 +39,12 @@ php -S localhost:8080 inc/router.php
 
 Je hebt daarvoor een lokale MySQL- of MariaDB-database nodig. Open daarna http://localhost:8080 en volg de installatie.
 
+De automatische controles draaien in een kopie van de site en een aparte, lege database (de naam moet eindigen op `_test`, alles erin wordt gewist):
+
+```bash
+TEST_DB=ukk_test TEST_DB_USER=ukk TEST_DB_PASS=geheim php tests/controles.php
+```
+
 ## Structuur
 
 ```
@@ -53,6 +60,7 @@ install/              installatie en databaseschema
 
 - Wachtwoorden worden gehasht opgeslagen (`password_hash`).
 - Alle formulieren hebben CSRF-bescherming en alle databasequery's gebruiken prepared statements.
+- Automatische controles van deze regels staan in `tests/` (zie "Lokaal testen").
 - Na 6 mislukte inlogpogingen binnen 15 minuten wordt inloggen vanaf dat IP-adres tijdelijk geblokkeerd.
 - Uploads worden gecontroleerd op echte JPG/PNG/WebP-inhoud en opnieuw opgeslagen als JPG met een willekeurige naam. In `uploads/` kunnen geen scripts draaien.
 

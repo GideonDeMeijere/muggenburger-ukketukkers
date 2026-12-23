@@ -45,7 +45,7 @@ ErrorDocument 404 /404.php
     RewriteRule ^(planning|fotos|nieuws|sponsors|over-ons|admin/(planning|fotos|nieuws|sponsors|teksten|gebruikers|login|logout))$ $1.php [L]
 </IfModule>
 
-<FilesMatch "^(config\.local\.php|config\.example\.php|README\.md|\.user\.ini|\.git.*)$">
+<FilesMatch "^(config\.local\.php|config\.example\.php|installatiecode\.php|README\.md|\.user\.ini|\.git.*)$">
     Require all denied
 </FilesMatch>
 RedirectMatch 404 /\.git

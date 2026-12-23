@@ -20,27 +20,69 @@ function run_schema(PDO $pdo): void
     }
 }
 
+/** Zijn er al beheerders? Een onbereikbare database telt niet als 'nog niet geïnstalleerd'. */
 function is_installed(): bool
 {
     try {
         return (int) db()->query('SELECT COUNT(*) FROM users')->fetchColumn() > 0;
     } catch (PDOException $e) {
-        return false;
+        if ($e->getCode() === '42S02') { // de tabel bestaat nog niet
+            return false;
+        }
+        throw $e;
     }
 }
 
+const CODE_BESTAND = ROOT . '/installatiecode.php';
+
+/**
+ * De installatiecode staat in een bestand op de server. Alleen wie bij de bestanden kan,
+ * kan dus installeren; een toevallige bezoeker niet. Geeft null als er geen code is.
+ */
+function installatiecode(): ?string
+{
+    if (!is_file(CODE_BESTAND) && ($f = @fopen(CODE_BESTAND, 'x'))) {
+        fwrite($f, "<?php return '" . bin2hex(random_bytes(8)) . "';\n");
+        fclose($f);
+    }
+    $inhoud = (string) @file_get_contents(CODE_BESTAND);
+    return preg_match("/return\s*'([^']{10,})'/", $inhoud, $m) === 1 ? $m[1] : null;
+}
+
 if (config('db_name') !== null) {
-    $step = is_installed() ? 'done' : 'admin';
+    try {
+        $step = is_installed() ? 'done' : 'admin';
+    } catch (PDOException $e) {
+        error_log('Installatie: ' . $e->getMessage());
+        http_response_code(503);
+        $step = 'storing';
+    }
 }
 // Al geïnstalleerd: de installatiepagina is dicht en verwijst naar het beheer.
 if ($step === 'done') {
     redirect('../admin/login.php');
 }
 
+// Eerst laten zien dat je bij de bestanden op de server kunt.
+if ($step !== 'storing') {
+    $code = installatiecode();
+    if ($code === null || !hash_equals($code, (string) ($_SESSION['installatiecode'] ?? ''))) {
+        $step = 'code';
+    }
+}
+
 if (is_post()) {
     csrf_check();
 
-    if ($step === 'db') {
+    if ($step === 'code') {
+        $ingevuld = is_string($_POST['code'] ?? null) ? trim($_POST['code']) : '';
+        if ($code !== null && hash_equals($code, $ingevuld)) {
+            session_regenerate_id(true);
+            $_SESSION['installatiecode'] = $code;
+            redirect('install.php');
+        }
+        $errors[] = 'Deze code klopt niet. Kopieer hem precies uit het bestand installatiecode.php.';
+    } elseif ($step === 'db') {
         $cfg = [
             'db_host' => trim($_POST['db_host'] ?? 'localhost'),
             'db_name' => trim($_POST['db_name'] ?? ''),
@@ -66,11 +108,27 @@ if (is_post()) {
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) $errors[] = 'Vul een geldig e-mailadres in.';
         if (mb_strlen($pass) < 10) $errors[] = 'Kies een wachtwoord van minstens 10 tekens.';
         if (!$errors) {
-            run_schema(db());
-            db()->prepare('INSERT INTO users (naam, email, password_hash) VALUES (?, ?, ?)')
-                ->execute([$naam, $email, password_hash($pass, PASSWORD_DEFAULT)]);
-            $step = 'done';
-            $justInstalled = true;
+            try {
+                // Eén installatie tegelijk: na een dubbelklik ziet de tweede dat het al klaar is
+                $slot = (int) db()->query("SELECT GET_LOCK('ukketukkers_installatie', 15)")->fetchColumn();
+                if ($slot !== 1) {
+                    throw new RuntimeException('Er loopt al een installatie.');
+                }
+                if (is_installed()) {
+                    redirect('../admin/login.php');
+                }
+                run_schema(db());
+                db()->prepare('INSERT INTO users (naam, email, password_hash) VALUES (?, ?, ?)')
+                    ->execute([mb_substr($naam, 0, 100), $email, password_hash($pass, PASSWORD_DEFAULT)]);
+                db()->query("SELECT RELEASE_LOCK('ukketukkers_installatie')")->fetchColumn();
+                unset($_SESSION['installatiecode']);
+                @unlink(CODE_BESTAND);
+                $step = 'done';
+                $justInstalled = true;
+            } catch (RuntimeException $e) { // ook databasefouten (PDOException)
+                error_log('Installatie: ' . $e->getMessage());
+                $errors[] = 'De installatie is niet gelukt. Probeer het nog eens. (Melding: ' . $e->getMessage() . ')';
+            }
         }
     }
 }
@@ -88,7 +146,25 @@ if (is_post()) {
     <h1>Website installeren</h1>
     <?php foreach ($errors as $error): ?><p class="alert alert-error"><?= e($error) ?></p><?php endforeach; ?>
 
-    <?php if ($step === 'db'): ?>
+    <?php if ($step === 'storing'): ?>
+        <p class="alert alert-error">De database is niet bereikbaar. Probeer het over een paar minuten opnieuw.</p>
+        <p>Blijft dit zo? Controleer dan de databasegegevens in <code>config.local.php</code>, of vraag je hostingpartij of de database aan staat.</p>
+    <?php elseif ($step === 'code'): ?>
+        <p>Zo weten we zeker dat jij de eigenaar bent, en geen toevallige bezoeker.</p>
+        <?php if ($code !== null): ?>
+            <p>Open op de server het bestand <code>installatiecode.php</code> (in de File Manager, in dezelfde map als <code>index.php</code>). Kopieer de code die tussen de aanhalingstekens staat.</p>
+        <?php else: ?>
+            <p>Maak op de server het bestand <code>installatiecode.php</code>, in dezelfde map als <code>index.php</code>, met deze inhoud. Verzin zelf een code van minstens 10 tekens en ververs daarna deze pagina.</p>
+            <textarea readonly rows="2" class="code">&lt;?php return 'jouw-eigen-code';</textarea>
+        <?php endif; ?>
+        <?php if ($code !== null): ?>
+        <form method="post" class="form">
+            <?= csrf_field() ?>
+            <label>Installatiecode <input name="code" autocomplete="off" required autofocus></label>
+            <button class="btn">Verder</button>
+        </form>
+        <?php endif; ?>
+    <?php elseif ($step === 'db'): ?>
         <p>Vul de gegevens in van de MySQL-database die je bij je hostingpartij hebt aangemaakt.</p>
         <form method="post" class="form">
             <?= csrf_field() ?>

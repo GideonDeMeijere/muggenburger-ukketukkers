@@ -21,9 +21,15 @@ if (is_post()) {
             if ($exists->fetchColumn()) {
                 flash('Er is al een beheerder met dit e-mailadres.', 'error');
             } else {
-                db()->prepare('INSERT INTO users (naam, email, password_hash) VALUES (?, ?, ?)')
-                    ->execute([mb_substr($naam, 0, 100), $email, password_hash($pass, PASSWORD_DEFAULT)]);
-                flash("$naam kan nu inloggen met $email. Geef het wachtwoord persoonlijk door.");
+                try {
+                    db()->prepare('INSERT INTO users (naam, email, password_hash) VALUES (?, ?, ?)')
+                        ->execute([mb_substr($naam, 0, 100), $email, password_hash($pass, PASSWORD_DEFAULT)]);
+                    flash("$naam kan nu inloggen met $email. Geef het wachtwoord persoonlijk door.");
+                } catch (PDOException $ex) {
+                    // Net tegelijk toegevoegd (dubbelklik): de database houdt dubbele adressen tegen
+                    if (($ex->errorInfo[1] ?? 0) !== 1062) throw $ex;
+                    flash('Er is al een beheerder met dit e-mailadres.', 'error');
+                }
             }
         }
     } elseif ($action === 'delete') {

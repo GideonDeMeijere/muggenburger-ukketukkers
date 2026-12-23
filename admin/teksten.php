@@ -51,6 +51,10 @@ if (is_post()) {
             if ($type === 'email' && $value !== '' && !filter_var($value, FILTER_VALIDATE_EMAIL)) {
                 $errors[] = "$label is geen geldig e-mailadres.";
             }
+            $vorm = ['datetime-local' => '/^\d{4}-\d\d-\d\dT\d\d:\d\d/', 'date' => '/^\d{4}-\d\d-\d\d$/'][$type] ?? null;
+            if ($vorm && $value !== '' && (!preg_match($vorm, $value) || strtotime($value) === false)) {
+                $errors[] = "$label is geen geldige datum.";
+            }
             $values[$key] = $value;
         }
     }

@@ -34,11 +34,11 @@ if (is_post()) {
                 redirect($back);
             }
             if ($album) {
-                db()->prepare('UPDATE albums SET titel = ?, jaar = ?, omschrijving = ? WHERE id = ?')->execute([mb_substr($titel, 0, 150), $jaar, $omschrijving ?: null, $album['id']]);
+                db()->prepare('UPDATE albums SET titel = ?, jaar = ?, omschrijving = ? WHERE id = ?')->execute([mb_substr($titel, 0, 150), $jaar, $omschrijving !== '' ? $omschrijving : null, $album['id']]);
                 flash('Het album is opgeslagen.');
                 redirect($back);
             }
-            db()->prepare('INSERT INTO albums (titel, jaar, omschrijving) VALUES (?, ?, ?)')->execute([mb_substr($titel, 0, 150), $jaar, $omschrijving ?: null]);
+            db()->prepare('INSERT INTO albums (titel, jaar, omschrijving) VALUES (?, ?, ?)')->execute([mb_substr($titel, 0, 150), $jaar, $omschrijving !== '' ? $omschrijving : null]);
             flash('Album "' . $titel . '" is aangemaakt. Voeg nu foto\'s toe.');
             redirect('fotos.php?album=' . db()->lastInsertId());
 
@@ -65,7 +65,12 @@ if (is_post()) {
                     if ($files['error'][$i] === UPLOAD_ERR_NO_FILE) continue;
                     try {
                         $saved = process_photo_upload($files['tmp_name'][$i], (int) $files['error'][$i], (int) $files['size'][$i], basename((string) $name));
-                        $insert->execute([$album['id'], $saved['bestand'], $saved['thumb'], $saved['breedte'], $saved['hoogte'], '']);
+                        try {
+                            $insert->execute([$album['id'], $saved['bestand'], $saved['thumb'], $saved['breedte'], $saved['hoogte'], '']);
+                        } catch (PDOException $ex) {
+                            delete_photo_files($saved);
+                            throw new RuntimeException(basename((string) $name) . ' kon niet worden opgeslagen. Probeer het opnieuw.');
+                        }
                         $ok++;
                     } catch (RuntimeException $ex) {
                         $problems[] = $ex->getMessage();
@@ -200,7 +205,7 @@ admin_header("Foto's", 'fotos');
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="album_save">
             <label>Naam <input name="titel" maxlength="150" required placeholder="Bijv. Verlichte optocht"></label>
-            <label>Jaar <input type="number" name="jaar" value="<?= (int) date('Y', strtotime(setting('carnaval_start', 'now'))) ?>" min="1900" max="2100" required></label>
+            <label>Jaar <input type="number" name="jaar" value="<?= (int) date('Y', carnaval_start() ?? time()) ?>" min="1900" max="2100" required></label>
             <label>Omschrijving <span class="optional">(mag leeg)</span> <textarea name="omschrijving" rows="3"></textarea></label>
             <button class="btn">Album aanmaken</button>
         </form>

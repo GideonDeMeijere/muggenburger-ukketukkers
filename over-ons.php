@@ -7,7 +7,7 @@ function kort_regels(): array
 {
     $vervang = [
         '{editie}' => setting('editie', '90'),
-        '{jaar}' => date('Y', strtotime(setting('carnaval_start', 'now'))),
+        '{jaar}' => date('Y', carnaval_start() ?? time()),
         '{koning}' => setting('koning_titel'),
     ];
     $regels = [];

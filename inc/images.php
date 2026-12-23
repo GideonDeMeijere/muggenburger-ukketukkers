@@ -53,11 +53,27 @@ function process_photo_upload(string $tmpPath, int $error, int $size, string $or
     }
 
     $name = date('Y') . '-' . bin2hex(random_bytes(10)) . '.jpg';
-    $full = resize_to_jpeg($image, PHOTO_MAX_SIDE, UPLOAD_DIR . '/' . $name, 84);
-    resize_to_jpeg($image, THUMB_MAX_SIDE, UPLOAD_DIR . '/thumbs/' . $name, 78);
+    $full = save_photo_files($image, $name);
     imagedestroy($image);
 
     return ['bestand' => $name, 'thumb' => 'thumbs/' . $name, 'breedte' => $full[0], 'hoogte' => $full[1]];
+}
+
+/**
+ * Bewaar de foto en de thumbnail. Lukt een van beide niet, dan blijft er niets achter.
+ *
+ * @return array{0:int,1:int} de afmetingen van de foto
+ */
+function save_photo_files(GdImage $image, string $name): array
+{
+    try {
+        $full = resize_to_jpeg($image, PHOTO_MAX_SIDE, UPLOAD_DIR . '/' . $name, 84);
+        resize_to_jpeg($image, THUMB_MAX_SIDE, UPLOAD_DIR . '/thumbs/' . $name, 78);
+        return $full;
+    } catch (Throwable $e) {
+        delete_photo_files(['bestand' => $name, 'thumb' => 'thumbs/' . $name]);
+        throw $e;
+    }
 }
 
 /** @return array{0:int,1:int} de nieuwe afmetingen */
@@ -73,7 +89,7 @@ function resize_to_jpeg(GdImage $src, int $maxSide, string $target, int $quality
     imagefill($dst, 0, 0, imagecolorallocate($dst, 255, 255, 255)); // transparantie wordt wit
     imagecopyresampled($dst, $src, 0, 0, 0, 0, $nw, $nh, $w, $h);
     imageinterlace($dst, true);
-    if (!imagejpeg($dst, $target, $quality)) {
+    if (!@imagejpeg($dst, $target, $quality)) {
         imagedestroy($dst);
         throw new RuntimeException('De foto kon niet worden opgeslagen. Is de map uploads schrijfbaar?');
     }

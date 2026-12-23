@@ -7,7 +7,7 @@ $upcoming = db()->query('SELECT * FROM events WHERE datum >= CURDATE() ORDER BY 
 $nieuws = db()->query('SELECT * FROM news WHERE gepubliceerd = 1 ORDER BY datum DESC, id DESC LIMIT 3')->fetchAll();
 $photos = db()->query('SELECT p.*, a.titel AS album_titel FROM photos p JOIN albums a ON a.id = p.album_id ORDER BY p.created_at DESC, p.id DESC LIMIT 6')->fetchAll();
 $editie = setting('editie', '90');
-$start = setting('carnaval_start');
+$start = carnaval_start();
 $eind = setting('carnaval_eind');
 
 page_header('Home', 'home', '', '', array_map('event_schema', $upcoming));
@@ -25,8 +25,8 @@ page_header('Home', 'home', '', '', array_map('event_schema', $upcoming));
     <div class="stoet-vak"><?= stoet_svg($editie) ?></div>
 </section>
 
-<?php if ($start !== ''): ?>
-<section class="countdown" data-programma="<?= e(url('planning.php#nu')) ?>" data-start="<?= e($start) ?>" data-end="<?= e($eind) ?>" aria-live="polite">
+<?php if ($start !== null): ?>
+<section class="countdown" data-programma="<?= e(url('planning.php#nu')) ?>" data-start="<?= e(date('c', $start)) ?>" data-end="<?= e($eind) ?>" aria-live="polite">
     <h2 class="countdown-heading">Nog even en Schagen is Muggenburg</h2>
     <div class="countdown-clock" hidden>
         <p><span data-unit="d">0</span> dagen</p>
@@ -34,7 +34,7 @@ page_header('Home', 'home', '', '', array_map('event_schema', $upcoming));
         <p><span data-unit="m">0</span> minuten</p>
         <p><span data-unit="s">0</span> seconden</p>
     </div>
-    <p class="countdown-date">Carnaval begint op <?= e(nl_date($start)) ?> om <?= e(date('H:i', strtotime($start))) ?> uur.</p>
+    <p class="countdown-date">Carnaval begint op <?= e(nl_date(date('Y-m-d', $start))) ?> om <?= e(date('H:i', $start)) ?> uur.</p>
 </section>
 <?php endif; ?>
 

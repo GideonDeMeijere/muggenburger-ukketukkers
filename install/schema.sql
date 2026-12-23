@@ -80,6 +80,26 @@ CREATE TABLE IF NOT EXISTS sponsors (
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Voorbeeldprogramma carnaval 2027 (gebaseerd op het vaste programma; controleer de tijden)
+-- Alleen bij een nieuwe installatie: zijn er al instellingen, dan is een lege planning een keuze van de beheerder.
+-- Dit blok moet daarom boven de startteksten blijven staan.
+INSERT INTO events (datum, start_tijd, eind_tijd, titel, locatie, omschrijving, uitgelicht)
+SELECT * FROM (
+    SELECT '2027-02-05' AS d, '10:00:00' AS s, NULL AS e, 'Bezoek aan de Aloysiusschool' AS t, 'Aloysiusschool' AS l, 'De koningin en haar gevolg brengen carnaval naar de klas.' AS o, 0 AS u UNION ALL
+    SELECT '2027-02-05', '11:11:00', NULL, 'Etalagewedstrijd en sleuteloverdracht', 'Gemeentehuis Schagen', 'We maken de winnaar van de etalagewedstrijd bekend. Daarna krijgt de koningin de sleutel van de stad en is Schagen officieel Muggenburg.', 1 UNION ALL
+    SELECT '2027-02-05', '14:00:00', NULL, 'Bezoek aan Magnushof', 'Magnushof', 'Een feestelijke middag met de bewoners van Magnushof.', 0 UNION ALL
+    SELECT '2027-02-05', '19:30:00', NULL, 'SASV Narrenbal', 'De Gevel, Markt 3', 'Feestavond voor mensen met een beperking, met live muziek.', 1 UNION ALL
+    SELECT '2027-02-06', '14:00:00', '17:00:00', 'Kindermiddag met playbackfinale', 'De Gevel, Markt 3', 'Hossen, playbacken en feesten voor alle jonge narren.', 1 UNION ALL
+    SELECT '2027-02-06', '21:00:00', NULL, 'Feestavond op de Bierkade', 'Bierkade', 'Carnavalsavond met een live band.', 0 UNION ALL
+    SELECT '2027-02-07', '13:00:00', NULL, 'Optochten in Warmenhuizen en Waarland', 'Warmenhuizen en Waarland', 'We lopen mee met onze buren van de Bessenpappers en de Kluivers.', 0 UNION ALL
+    SELECT '2027-02-08', '10:00:00', NULL, 'Bezoek aan basisschool De Rank', 'De Rank', NULL, 0 UNION ALL
+    SELECT '2027-02-08', '14:00:00', NULL, 'Bezoek aan De Bron', 'De Bron', 'Ons traditionele bezoek aan De Bron.', 0 UNION ALL
+    SELECT '2027-02-09', '19:30:00', NULL, 'Verlichte optocht', 'Start op de Markt', 'Alle carnavalsverenigingen uit de gemeente Schagen trekken in het donker met verlichte wagens door het centrum.', 1 UNION ALL
+    SELECT '2027-02-09', '21:00:00', NULL, 'Dikke Dinsdag', 'De Gevel, Markt 3', 'Het slotfeest van carnaval.', 0
+) AS seed
+WHERE NOT EXISTS (SELECT 1 FROM events)
+  AND NOT EXISTS (SELECT 1 FROM settings);
+
 -- Startteksten (allemaal aan te passen via Beheer > Teksten)
 INSERT IGNORE INTO settings (sleutel, waarde) VALUES
 ('editie', '90'),
@@ -102,20 +122,3 @@ INSERT IGNORE INTO settings (sleutel, waarde) VALUES
 ('schema_versie', '5'),
 ('sponsors_tekst', 'Zonder sponsors geen carnaval in Muggenburg. Deze bedrijven en ondernemers steunen de Muggenburger Ukketukkers. Klik op een logo om naar hun website te gaan.'),
 ('onderhoud_tekst', 'De website van de Muggenburger Ukketukkers krijgt een opknapbeurt. We bouwen de wagen nog even af, kom snel terug!');
-
--- Voorbeeldprogramma carnaval 2027 (gebaseerd op het vaste programma; controleer de tijden)
-INSERT INTO events (datum, start_tijd, eind_tijd, titel, locatie, omschrijving, uitgelicht)
-SELECT * FROM (
-    SELECT '2027-02-05' AS d, '10:00:00' AS s, NULL AS e, 'Bezoek aan de Aloysiusschool' AS t, 'Aloysiusschool' AS l, 'De koningin en haar gevolg brengen carnaval naar de klas.' AS o, 0 AS u UNION ALL
-    SELECT '2027-02-05', '11:11:00', NULL, 'Etalagewedstrijd en sleuteloverdracht', 'Gemeentehuis Schagen', 'We maken de winnaar van de etalagewedstrijd bekend. Daarna krijgt de koningin de sleutel van de stad en is Schagen officieel Muggenburg.', 1 UNION ALL
-    SELECT '2027-02-05', '14:00:00', NULL, 'Bezoek aan Magnushof', 'Magnushof', 'Een feestelijke middag met de bewoners van Magnushof.', 0 UNION ALL
-    SELECT '2027-02-05', '19:30:00', NULL, 'SASV Narrenbal', 'De Gevel, Markt 3', 'Feestavond voor mensen met een beperking, met live muziek.', 1 UNION ALL
-    SELECT '2027-02-06', '14:00:00', '17:00:00', 'Kindermiddag met playbackfinale', 'De Gevel, Markt 3', 'Hossen, playbacken en feesten voor alle jonge narren.', 1 UNION ALL
-    SELECT '2027-02-06', '21:00:00', NULL, 'Feestavond op de Bierkade', 'Bierkade', 'Carnavalsavond met een live band.', 0 UNION ALL
-    SELECT '2027-02-07', '13:00:00', NULL, 'Optochten in Warmenhuizen en Waarland', 'Warmenhuizen en Waarland', 'We lopen mee met onze buren van de Bessenpappers en de Kluivers.', 0 UNION ALL
-    SELECT '2027-02-08', '10:00:00', NULL, 'Bezoek aan basisschool De Rank', 'De Rank', NULL, 0 UNION ALL
-    SELECT '2027-02-08', '14:00:00', NULL, 'Bezoek aan De Bron', 'De Bron', 'Ons traditionele bezoek aan De Bron.', 0 UNION ALL
-    SELECT '2027-02-09', '19:30:00', NULL, 'Verlichte optocht', 'Start op de Markt', 'Alle carnavalsverenigingen uit de gemeente Schagen trekken in het donker met verlichte wagens door het centrum.', 1 UNION ALL
-    SELECT '2027-02-09', '21:00:00', NULL, 'Dikke Dinsdag', 'De Gevel, Markt 3', 'Het slotfeest van carnaval.', 0
-) AS seed
-WHERE NOT EXISTS (SELECT 1 FROM events);

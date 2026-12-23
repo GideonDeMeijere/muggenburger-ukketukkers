@@ -77,7 +77,7 @@ if (is_post()) {
                 $foto = $nieuweFoto['bestand'] ?? null;
                 $thumb = $nieuweFoto['thumb'] ?? null;
             }
-            $params = [$form['titel'], $form['datum'], $form['inleiding'], $form['tekst'] ?: null, $form['video_url'], $foto, $thumb, $form['gepubliceerd']];
+            $params = [$form['titel'], $form['datum'], $form['inleiding'], $form['tekst'] !== '' ? $form['tekst'] : null, $form['video_url'], $foto, $thumb, $form['gepubliceerd']];
             if ($bestaand) {
                 $params[] = $bestaand['id'];
                 db()->prepare('UPDATE news SET titel = ?, datum = ?, inleiding = ?, tekst = ?, video_url = ?, foto = ?, thumb = ?, gepubliceerd = ? WHERE id = ?')->execute($params);

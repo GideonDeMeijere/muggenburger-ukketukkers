@@ -213,7 +213,7 @@ function event_schema(array $event): array
     if ($eind !== null && $eind > $start) {
         $item['endDate'] = $eind;
     }
-    if (!empty($event['omschrijving'])) {
+    if ((string) ($event['omschrijving'] ?? '') !== '') {
         $item['description'] = $event['omschrijving'];
     }
     return $item;
@@ -331,7 +331,7 @@ function event_item(array $event): void
         <div class="event-body">
             <h3 class="event-title"><?= e($event['titel']) ?></h3>
             <?php if (toon_locatie($event) !== ''): ?><p class="event-place"><?= e(toon_locatie($event)) ?></p><?php endif; ?>
-            <?php if (!empty($event['omschrijving'])): ?><p class="event-text"><?= nl2br(e($event['omschrijving'])) ?></p><?php endif; ?>
+            <?php if ((string) ($event['omschrijving'] ?? '') !== ''): ?><p class="event-text"><?= nl2br(e($event['omschrijving'])) ?></p><?php endif; ?>
         </div>
     </li>
     <?php

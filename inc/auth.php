@@ -71,14 +71,18 @@ function attempt_login(string $email, string $password): bool
 
     // Altijd een wachtwoord controleren, ook bij een onbekend e-mailadres, zodat de
     // reactietijd niet verraadt welke e-mailadressen een account hebben.
-    $hash = $row['password_hash'] ?? '$2y$10$abcdefghijklmnopqrstuuK7oA3CzjE8x1yQEo3mQzm6Yf0r8b1Wq';
+    // De nephash moet even zwaar zijn als een echte: PHP 8.4 rekent standaard met 12 in plaats van 10.
+    $zwaarte = PHP_VERSION_ID >= 80400 ? '12' : '10';
+    $hash = $row['password_hash'] ?? '$2y$' . $zwaarte . '$abcdefghijklmnopqrstuuK7oA3CzjE8x1yQEo3mQzm6Yf0r8b1Wq';
     $klopt = password_verify($password, $hash);
     if ($row && $klopt) {
         if (password_needs_rehash($row['password_hash'], PASSWORD_DEFAULT)) {
             db()->prepare('UPDATE users SET password_hash = ? WHERE id = ?')
                 ->execute([password_hash($password, PASSWORD_DEFAULT), $row['id']]);
         }
-        db()->prepare('DELETE FROM login_attempts WHERE ip = ? OR email = ?')->execute([client_ip(), $email]);
+        // Alleen de pogingen op dit account wissen. Anders kan iemand met een eigen account
+        // de teller voor zijn IP-adres steeds op nul zetten en andermans wachtwoord blijven raden.
+        db()->prepare('DELETE FROM login_attempts WHERE email = ?')->execute([$email]);
         start_session();
         session_regenerate_id(true);
         $_SESSION['user_id'] = (int) $row['id'];

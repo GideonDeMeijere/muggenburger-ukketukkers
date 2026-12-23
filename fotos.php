@@ -20,7 +20,7 @@ if ($album) {
     page_header(
         $album['titel'],
         'fotos',
-        !empty($album['omschrijving'])
+        (string) $album['omschrijving'] !== ''
             ? kort(trim(preg_replace('/\s+/u', ' ', $album['omschrijving'])), 155)
             : "Foto's van " . $album['titel'] . ' bij de Muggenburger Ukketukkers, carnaval in Schagen.',
         'fotos.php?album=' . (int) $album['id']
@@ -29,7 +29,7 @@ if ($album) {
     <section class="page-hero">
         <p class="crumb"><a href="<?= e(url('fotos.php')) ?>">Alle albums</a></p>
         <h1><?= e($album['titel']) ?></h1>
-        <?php if (!empty($album['omschrijving'])): ?><div class="page-lead"><?= paragraphs($album['omschrijving']) ?></div><?php endif; ?>
+        <?php if ((string) $album['omschrijving'] !== ''): ?><div class="page-lead"><?= paragraphs($album['omschrijving']) ?></div><?php endif; ?>
     </section>
     <section class="section">
         <?php if (!$photos): ?>

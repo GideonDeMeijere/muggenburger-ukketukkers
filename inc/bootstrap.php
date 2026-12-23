@@ -185,6 +185,13 @@ function save_setting(string $key, string $value): void
     $stmt->execute([$key, $value]);
 }
 
+/** Het startmoment van carnaval (Nederlandse tijd), of null als er geen geldige datum is ingevuld. */
+function carnaval_start(): ?int
+{
+    $tijd = strtotime(setting('carnaval_start'));
+    return $tijd === false ? null : $tijd;
+}
+
 /* ---------- Sessie, CSRF en meldingen ---------- */
 
 function start_session(): void
@@ -253,7 +260,9 @@ function csrf_check(): void
 {
     start_session();
     $sent = $_POST['csrf'] ?? '';
-    if (!is_string($sent) || !hash_equals($_SESSION['csrf'] ?? '', $sent)) {
+    $verwacht = $_SESSION['csrf'] ?? '';
+    // Zonder code in de sessie nooit goedkeuren: twee lege codes zijn ook 'gelijk'
+    if (!is_string($sent) || !is_string($verwacht) || $verwacht === '' || !hash_equals($verwacht, $sent)) {
         http_response_code(400);
         $sessionLost = empty($_SESSION['csrf']);
         $back = e((string) ($_SERVER['REQUEST_URI'] ?? '/'));

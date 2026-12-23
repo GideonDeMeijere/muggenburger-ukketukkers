@@ -51,7 +51,7 @@ if (is_post()) {
                 $form['eind_tijd'] ?: null,
                 $form['titel'],
                 mb_substr($form['locatie'], 0, 150),
-                $form['omschrijving'] ?: null,
+                $form['omschrijving'] !== '' ? $form['omschrijving'] : null,
                 $form['uitgelicht'],
             ];
             if ($form['id'] > 0) {
@@ -89,8 +89,10 @@ if (is_post()) {
 $showPast = isset($_GET['alles']);
 $events = db()->query('SELECT * FROM events ' . ($showPast ? '' : 'WHERE datum >= CURDATE() ') . 'ORDER BY datum, start_tijd IS NULL, start_tijd')->fetchAll();
 $pastCount = (int) db()->query('SELECT COUNT(*) FROM events WHERE datum < CURDATE()')->fetchColumn();
-if ($form['datum'] === '' && $events) {
-    $form['datum'] = end($events)['datum'];
+// Nieuwe activiteit: begin op de dag van de laatst toegevoegde komende activiteit, zodat je een
+// dag achter elkaar kunt invullen. Na een afgekeurd formulier blijft staan wat er was ingevuld.
+if (!is_post() && $form['datum'] === '') {
+    $form['datum'] = (string) db()->query('SELECT datum FROM events WHERE datum >= CURDATE() ORDER BY id DESC LIMIT 1')->fetchColumn();
 }
 
 $editing = (int) $form['id'] > 0;
