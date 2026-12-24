@@ -17,8 +17,8 @@ function visitor_is_admin(): bool
     if (!isset($_COOKIE['ukketukkers'])) {
         return false;
     }
-    start_session();
-    return !empty($_SESSION['user_id']);
+    require_once __DIR__ . '/auth.php';
+    return current_user() !== null; // ook controleren of het account nog bestaat
 }
 
 /** Toon de onderhoudspagina (of de slagboom) aan gewone bezoekers en stop daarna. */

@@ -14,11 +14,35 @@ function current_user(): ?array
     }
     static $user = false;
     if ($user === false) {
-        $stmt = db()->prepare('SELECT id, naam, email FROM users WHERE id = ?');
+        $stmt = db()->prepare('SELECT id, naam, email, password_hash FROM users WHERE id = ?');
         $stmt->execute([$_SESSION['user_id']]);
         $user = $stmt->fetch() ?: null;
+        // Hoort de sessie nog bij het huidige wachtwoord? Na een wijziging valt elk ander apparaat eruit.
+        if ($user !== null && !hash_equals(wachtwoord_merk($user['password_hash']), (string) ($_SESSION['wachtwoord_merk'] ?? ''))) {
+            $user = null;
+        }
+        if ($user === null) {
+            unset($_SESSION['user_id'], $_SESSION['wachtwoord_merk']);
+        } else {
+            unset($user['password_hash']);
+        }
     }
     return $user;
+}
+
+/** Kenmerk van een wachtwoord dat in de sessie mag staan, zonder de hash zelf te bewaren. */
+function wachtwoord_merk(string $hash): string
+{
+    return hash('sha256', $hash);
+}
+
+/** Koppel de huidige sessie aan een beheerder, met een vers sessienummer. */
+function log_sessie_in(int $id, string $hash): void
+{
+    start_session();
+    session_regenerate_id(true);
+    $_SESSION['user_id'] = $id;
+    $_SESSION['wachtwoord_merk'] = wachtwoord_merk($hash);
 }
 
 function require_login(): array
@@ -77,15 +101,13 @@ function attempt_login(string $email, string $password): bool
     $klopt = password_verify($password, $hash);
     if ($row && $klopt) {
         if (password_needs_rehash($row['password_hash'], PASSWORD_DEFAULT)) {
-            db()->prepare('UPDATE users SET password_hash = ? WHERE id = ?')
-                ->execute([password_hash($password, PASSWORD_DEFAULT), $row['id']]);
+            $row['password_hash'] = password_hash($password, PASSWORD_DEFAULT);
+            db()->prepare('UPDATE users SET password_hash = ? WHERE id = ?')->execute([$row['password_hash'], $row['id']]);
         }
         // Alleen de pogingen op dit account wissen. Anders kan iemand met een eigen account
         // de teller voor zijn IP-adres steeds op nul zetten en andermans wachtwoord blijven raden.
         db()->prepare('DELETE FROM login_attempts WHERE email = ?')->execute([$email]);
-        start_session();
-        session_regenerate_id(true);
-        $_SESSION['user_id'] = (int) $row['id'];
+        log_sessie_in((int) $row['id'], $row['password_hash']);
         return true;
     }
 

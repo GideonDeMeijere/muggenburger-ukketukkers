@@ -42,7 +42,7 @@ foreach (glob("$bron/*.php") as $bestand) {
 }
 mkdir("$site/uploads/thumbs", 0700, true);
 $poort = random_int(20000, 40000);
-$proces = proc_open([PHP_BINARY, '-S', "127.0.0.1:$poort", '-t', $site, "$site/inc/router.php"],
+$proces = proc_open([PHP_BINARY, '-d', 'display_errors=1', '-S', "127.0.0.1:$poort", '-t', $site, "$site/inc/router.php"],
     [1 => ['file', "$tijdelijk/server.log", 'a'], 2 => ['file', "$tijdelijk/server.log", 'a']], $pipes, $site, ['PHP_CLI_SERVER_WORKERS' => '6'] + getenv());
 register_shutdown_function(function () use ($proces, $tijdelijk): void {
     proc_terminate($proces);
@@ -212,6 +212,28 @@ $b->verstuur('/admin/gebruikers', ['action' => 'add', 'naam' => 'Dubbel', 'email
 $controle('beheerders: dubbel e-mailadres op hetzelfde moment geeft een nette melding', $b->status === 302 && str_contains($b->ga('/admin/gebruikers'), 'al een beheerder met dit e-mailadres'));
 $db->exec('DROP TRIGGER net_ervoor');
 
+/* ---------- Sessies ---------- */
+$inlog = fn(string $wachtwoord): array => ['email' => 'een@example.org', 'wachtwoord' => $wachtwoord];
+$ander = $nieuw();
+$ander->verstuur('/admin/login', $inlog('wachtwoord-een'));
+$ander->ga('/admin/');
+$ingelogd = $ander->status === 200;
+$b->verstuur('/admin/gebruikers', ['action' => 'password', 'huidig' => 'wachtwoord-een', 'nieuw' => 'nieuw-wachtwoord-een', 'herhaal' => 'nieuw-wachtwoord-een']);
+$ander->ga('/admin/');
+$controle('sessies: na een nieuw wachtwoord vallen andere apparaten eruit', $ingelogd && $ander->status === 302);
+$b->ga('/admin/');
+$controle('sessies: wie het wachtwoord wijzigt blijft zelf ingelogd', $b->status === 200);
+
+$db->exec("UPDATE settings SET waarde = '1' WHERE sleutel = 'onderhoud'");
+$twee = $nieuw();
+$twee->verstuur('/admin/login', ['email' => 'twee@example.org', 'wachtwoord' => 'wachtwoord-twee']);
+$twee->ga('/planning');
+$zagSite = $twee->status === 200;
+$db->exec("DELETE FROM users WHERE email = 'twee@example.org'");
+$twee->ga('/planning');
+$controle('sessies: een verwijderde beheerder kijkt niet meer langs het onderhoud', $zagSite && $twee->status === 503);
+$db->exec("UPDATE settings SET waarde = '0' WHERE sleutel = 'onderhoud'");
+
 /* ---------- Aftelklok ---------- */
 $klok = function (string $start) use ($db, $nieuw): string {
     $db->prepare("UPDATE settings SET waarde = ? WHERE sleutel = 'carnaval_start'")->execute([$start]);
@@ -234,6 +256,11 @@ $controle('foto\'s: mislukt de thumbnail, dan blijft de grote foto niet achter',
 
 $log = (string) file_get_contents("$tijdelijk/server.log");
 $controle('geen PHP-fouten in het logboek', !preg_match('/PHP (Fatal|Parse|Warning|Deprecated|Notice)/', $log));
+$db->exec('RENAME TABLE albums TO albums_weg');
+$x = $nieuw();
+$x->ga('/fotos');
+$db->exec('RENAME TABLE albums_weg TO albums');
+$controle('fouten: een bezoeker ziet geen technische gegevens', $x->status === 500 && !preg_match('/SQLSTATE|Stack trace|\.php/', $x->html));
 if ($fouten) {
     preg_match_all('/.*PHP (?:Fatal|Parse|Warning|Deprecated|Notice).*/', $log, $m);
     echo implode("\n", array_slice($m[0], 0, 5)) . "\n";

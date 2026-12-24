@@ -61,6 +61,7 @@ install/              installatie en databaseschema
 - Wachtwoorden worden gehasht opgeslagen (`password_hash`).
 - Alle formulieren hebben CSRF-bescherming en alle databasequery's gebruiken prepared statements.
 - Automatische controles van deze regels staan in `tests/` (zie "Lokaal testen").
+- Na een wachtwoordwijziging worden andere apparaten uitgelogd. Technische foutmeldingen komen alleen in het logboek van de server.
 - Na 6 mislukte inlogpogingen binnen 15 minuten wordt inloggen vanaf dat IP-adres tijdelijk geblokkeerd.
 - Uploads worden gecontroleerd op echte JPG/PNG/WebP-inhoud en opnieuw opgeslagen als JPG met een willekeurige naam. In `uploads/` kunnen geen scripts draaien.
 

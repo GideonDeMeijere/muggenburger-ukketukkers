@@ -27,6 +27,24 @@ if (PHP_SAPI !== 'cli' && !headers_sent()) {
 }
 mb_internal_encoding('UTF-8');
 
+/* Fouten horen in het logboek van de server, nooit op het scherm van de bezoeker */
+if (PHP_SAPI !== 'cli') {
+    ini_set('display_errors', '0');
+    ini_set('log_errors', '1');
+    set_exception_handler(function (Throwable $e): void {
+        // Zonder de aanroepen erbij: daar kan een wachtwoord in staan
+        error_log('PHP Fatal error:  Uncaught ' . get_class($e) . ': ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine());
+        if (!headers_sent()) {
+            http_response_code(500);
+            header('Content-Type: text/html; charset=utf-8');
+        }
+        echo '<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+            . '<meta name="robots" content="noindex"><title>Even pech onderweg</title>'
+            . '<style>body{font:1.05rem/1.6 system-ui,sans-serif;max-width:40rem;margin:3rem auto;padding:0 1rem;color:#3B0A0D}</style></head>'
+            . '<body><h1>Even pech onderweg</h1><p>Er ging iets mis op de website. Probeer het over een paar minuten opnieuw.</p></body></html>';
+    });
+}
+
 $configFile = ROOT . '/config.local.php';
 $GLOBALS['config'] = is_file($configFile) ? require $configFile : null;
 
@@ -209,6 +227,7 @@ function start_session(): void
         'samesite' => 'Lax',
     ]);
     ensure_session_dir();
+    ini_set('session.use_strict_mode', '1'); // geen zelfbedachte sessienummers aannemen
     session_start();
 }
 

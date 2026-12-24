@@ -51,8 +51,10 @@ if (is_post()) {
         } elseif ($new !== ($_POST['herhaal'] ?? '')) {
             flash('De twee nieuwe wachtwoorden zijn niet gelijk.', 'error');
         } else {
-            db()->prepare('UPDATE users SET password_hash = ? WHERE id = ?')->execute([password_hash($new, PASSWORD_DEFAULT), $me['id']]);
-            flash('Je wachtwoord is gewijzigd.');
+            $hash = password_hash($new, PASSWORD_DEFAULT);
+            db()->prepare('UPDATE users SET password_hash = ? WHERE id = ?')->execute([$hash, $me['id']]);
+            log_sessie_in((int) $me['id'], $hash);
+            flash('Je wachtwoord is gewijzigd. Op andere apparaten moet je opnieuw inloggen.');
         }
     }
     redirect('gebruikers.php');
