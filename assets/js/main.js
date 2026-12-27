@@ -3,6 +3,21 @@
 
     var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+    /* ---------- Bezoek tellen: zonder cookies, zie inc/bezoek.php ---------- */
+    var telAdres = document.body.dataset.tel;
+    if (telAdres && !navigator.webdriver && window.fetch) {
+        var tel = function () {
+            fetch(telAdres, {
+                method: 'POST',
+                keepalive: true,
+                body: new URLSearchParams({ pad: location.pathname, bron: document.referrer, soort: document.body.dataset.telSoort || '' })
+            }).catch(function () { /* tellen mag nooit in de weg zitten */ });
+        };
+        // Een pagina die de browser alvast klaarzet telt pas als iemand hem echt opent
+        if (document.prerendering) document.addEventListener('prerenderingchange', tel, { once: true });
+        else tel();
+    }
+
     /* ---------- Mobiel menu ---------- */
     var toggle = document.querySelector('.nav-toggle');
     var nav = document.getElementById('hoofdmenu');

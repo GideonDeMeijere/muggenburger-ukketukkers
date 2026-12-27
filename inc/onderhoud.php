@@ -82,9 +82,9 @@ function onderhoud_kop(string $titel, string $bodyKlasse = 'page-onderhoud'): vo
 <meta name="theme-color" content="#D7141A">
 <link rel="icon" href="<?= e(url('assets/img/favicon.svg')) ?>" type="image/svg+xml">
 <link rel="stylesheet" href="<?= e(url('assets/css/style.css')) ?>?v=28">
-<script src="<?= e(url('assets/js/main.js')) ?>?v=17" defer></script>
+<script src="<?= e(url('assets/js/main.js')) ?>?v=18" defer></script>
 </head>
-<body class="<?= e($bodyKlasse) ?>">
+<body class="<?= e($bodyKlasse) ?>" data-tel="<?= e(url('tel.php')) ?>" data-tel-soort="onderhoud">
 <?php
 }
 

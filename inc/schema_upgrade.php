@@ -2,12 +2,13 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
+require_once __DIR__ . '/bezoek.php';
 
 /**
  * Brengt een bestaande database bij met nieuwe tabellen, zodat de site na een
  * update niet opnieuw geïnstalleerd hoeft te worden. Draait één keer per versie.
  */
-const SCHEMA_VERSIE = 5;
+const SCHEMA_VERSIE = 6;
 
 function upgrade_schema(): void
 {
@@ -58,6 +59,10 @@ function upgrade_schema(): void
     if (!db()->query("SHOW COLUMNS FROM login_attempts LIKE 'email'")->fetch()) {
         db()->exec("ALTER TABLE login_attempts ADD COLUMN email VARCHAR(190) NULL AFTER ip");
         db()->exec("ALTER TABLE login_attempts ADD INDEX (email, created_at)");
+    }
+    // Versie 6: bezoekers tellen
+    foreach (bezoek_tabellen() as $sql) {
+        db()->exec($sql);
     }
     save_setting('schema_versie', (string) SCHEMA_VERSIE);
 }

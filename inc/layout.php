@@ -101,9 +101,9 @@ function page_header(string $title, string $active = '', string $description = '
 <link rel="icon" href="<?= e(url('assets/img/favicon.svg')) ?>" type="image/svg+xml">
 <link rel="preload" href="<?= e(url('assets/fonts/bagel-fat-one-latin.woff2')) ?>" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="<?= e(url('assets/css/style.css')) ?>?v=28">
-<script src="<?= e(url('assets/js/main.js')) ?>?v=17" defer></script>
+<script src="<?= e(url('assets/js/main.js')) ?>?v=18" defer></script>
 </head>
-<body class="page-<?= e($active) ?>">
+<body class="page-<?= e($active) ?>" data-tel="<?= e(url('tel.php')) ?>"<?= http_response_code() === 404 ? ' data-tel-soort="404"' : '' ?>>
 <a class="skip-link" href="#inhoud">Direct naar de inhoud</a>
 <?php if (maintenance_on()): ?>
 <p class="maintenance-bar">De onderhoudspagina staat aan: bezoekers zien deze site nu niet. <a href="<?= e(url('admin/index.php')) ?>">Zet hem uit in het beheer</a></p>

@@ -80,6 +80,25 @@ CREATE TABLE IF NOT EXISTS sponsors (
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Bezoekers tellen: alleen aantallen, zie inc/bezoek.php
+CREATE TABLE IF NOT EXISTS bezoek_dagen (
+    datum DATE NOT NULL,
+    soort VARCHAR(12) NOT NULL,
+    sleutel VARCHAR(100) NOT NULL DEFAULT '',
+    aantal INT UNSIGNED NOT NULL DEFAULT 0,
+    PRIMARY KEY (datum, soort, sleutel)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS bezoek_vandaag (
+    datum DATE NOT NULL,
+    kenmerk CHAR(64) NOT NULL,
+    pad VARCHAR(100) NOT NULL DEFAULT '',
+    weergaven SMALLINT UNSIGNED NOT NULL DEFAULT 1,
+    laatst DATETIME NOT NULL,
+    PRIMARY KEY (datum, kenmerk),
+    INDEX (laatst)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- Voorbeeldprogramma carnaval 2027 (gebaseerd op het vaste programma; controleer de tijden)
 -- Alleen bij een nieuwe installatie: zijn er al instellingen, dan is een lege planning een keuze van de beheerder.
 -- Dit blok moet daarom boven de startteksten blijven staan.
@@ -119,6 +138,6 @@ INSERT IGNORE INTO settings (sleutel, waarde) VALUES
 ('facebook', 'https://www.facebook.com/cvmuggenburgerukketukkers/'),
 ('instagram', ''),
 ('onderhoud', '1'),
-('schema_versie', '5'),
+('schema_versie', '6'),
 ('sponsors_tekst', 'Zonder sponsors geen carnaval in Muggenburg. Deze bedrijven en ondernemers steunen de Muggenburger Ukketukkers. Klik op een logo om naar hun website te gaan.'),
 ('onderhoud_tekst', 'De website van de Muggenburger Ukketukkers krijgt een opknapbeurt. We bouwen de wagen nog even af, kom snel terug!');

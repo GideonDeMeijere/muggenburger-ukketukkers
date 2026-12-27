@@ -35,14 +35,14 @@ ErrorDocument 404 /404.php
     RewriteRule ^planning\.php$ /planning/archief? [R=301,L]
     RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
     RewriteCond %{THE_REQUEST} ^[A-Z]+\s[^?\s]*\.php[?\s]
-    RewriteRule ^(planning|fotos|nieuws|sponsors|over-ons|admin/(planning|fotos|nieuws|sponsors|teksten|gebruikers|login))\.php$ /$1 [R=301,L]
+    RewriteRule ^(planning|fotos|nieuws|sponsors|over-ons|admin/(planning|fotos|nieuws|sponsors|teksten|gebruikers|bezoekers|login))\.php$ /$1 [R=301,L]
     # Een schuine streep te veel: /planning/ wordt /planning
-    RewriteRule ^(planning|fotos|nieuws|sponsors|over-ons|admin/(planning|fotos|nieuws|sponsors|teksten|gebruikers|login))/$ /$1 [R=301,L]
+    RewriteRule ^(planning|fotos|nieuws|sponsors|over-ons|admin/(planning|fotos|nieuws|sponsors|teksten|gebruikers|bezoekers|login))/$ /$1 [R=301,L]
     # Nette adressen openen het juiste bestand
     RewriteRule ^nieuws/(\d+)$ nieuws.php?id=$1 [L]
     RewriteRule ^fotos/(\d+)$ fotos.php?album=$1 [L]
     RewriteRule ^planning/archief$ planning.php?archief=1 [L]
-    RewriteRule ^(planning|fotos|nieuws|sponsors|over-ons|admin/(planning|fotos|nieuws|sponsors|teksten|gebruikers|login|logout))$ $1.php [L]
+    RewriteRule ^(planning|fotos|nieuws|sponsors|over-ons|tel|admin/(planning|fotos|nieuws|sponsors|teksten|gebruikers|bezoekers|login|logout))$ $1.php [L]
 </IfModule>
 
 <FilesMatch "^(config\.local\.php|config\.example\.php|installatiecode\.php|README\.md|\.user\.ini|\.git.*)$">

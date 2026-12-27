@@ -62,10 +62,10 @@ final class Bezoeker
 
     public function __construct(private int $poort) {}
 
-    public function ga(string $pad, ?array $velden = null): string
+    public function ga(string $pad, ?array $velden = null, string $extra = ''): string
     {
         $this->naar = '';
-        $kop = "Cookie: {$this->koekjes}\r\n" . ($velden === null ? '' : "Content-Type: application/x-www-form-urlencoded\r\n");
+        $kop = "Cookie: {$this->koekjes}\r\n" . $extra . ($velden === null ? '' : "Content-Type: application/x-www-form-urlencoded\r\n");
         $this->html = (string) file_get_contents("http://127.0.0.1:{$this->poort}$pad", false, stream_context_create(['http' => [
             'method' => $velden === null ? 'GET' : 'POST', 'header' => $kop, 'content' => http_build_query($velden ?? []),
             'ignore_errors' => true, 'follow_location' => 0, 'timeout' => 30,
@@ -233,6 +233,41 @@ $db->exec("DELETE FROM users WHERE email = 'twee@example.org'");
 $twee->ga('/planning');
 $controle('sessies: een verwijderde beheerder kijkt niet meer langs het onderhoud', $zagSite && $twee->status === 503);
 $db->exec("UPDATE settings SET waarde = '0' WHERE sleutel = 'onderhoud'");
+
+/* ---------- Bezoekers tellen ---------- */
+$dagtotaal = fn(string $soort, string $sleutel = ''): int => $tel("SELECT COALESCE(SUM(aantal), 0) FROM bezoek_dagen WHERE soort = '$soort' AND sleutel = '$sleutel'");
+$tik = function (array $velden, string $agent = 'Mozilla/5.0 (iPhone) Mobile Safari', ?Bezoeker $wie = null, ?string $herkomst = null) use ($nieuw, $poort): int {
+    $wie ??= $nieuw();
+    $wie->ga('/tel', $velden, "User-Agent: $agent\r\n" . 'Origin: ' . ($herkomst ?? "http://127.0.0.1:$poort") . "\r\n");
+    return $wie->status;
+};
+$tik(['pad' => '/', 'bron' => 'https://www.google.nl/search?q=geheim']);
+$tik(['pad' => '/planning', 'bron' => '']);
+$tik(['pad' => '/planning', 'bron' => 'https://l.facebook.com/'], 'Mozilla/5.0 (Windows NT 10.0) Firefox');
+$controle('bezoekers: twee bezoekers, drie weergaven', $dagtotaal('bezoekers') === 2 && $dagtotaal('weergaven') === 3 && $dagtotaal('pagina', 'planning') === 2);
+$controle('bezoekers: bron en apparaat kloppen', $dagtotaal('bron', 'Google') === 1 && $dagtotaal('bron', 'Facebook') === 1 && $dagtotaal('apparaat', 'Telefoon') === 1 && $dagtotaal('apparaat', 'Computer') === 1);
+$tik(['pad' => '/'], 'Googlebot/2.1');
+$tik(['pad' => '/'], 'Mozilla/5.0 X', $b);
+$tik(['pad' => '/'], 'Mozilla/5.0 Y', null, 'https://kwaad.example');
+$tik(['pad' => '/verzonnen']);
+$tik(['pad' => '/nieuws/999999']);
+$tik(['pad' => ['a'], 'bron' => ['b'], 'soort' => ['c']], 'Mozilla/5.0 Z');
+$controle('bezoekers: robots, beheerders, andere sites en verzonnen pagina\'s tellen niet', $dagtotaal('weergaven') === 4 && $dagtotaal('bezoekers') === 3);
+$alles = json_encode([$db->query('SELECT * FROM bezoek_vandaag')->fetchAll(), $db->query('SELECT * FROM bezoek_dagen')->fetchAll()]);
+$controle('bezoekers: geen IP-adres, browser of zoekwoord bewaard', !preg_match('/127\.0\.0\.1|Mozilla|geheim/', $alles));
+$b->ga('/admin/bezoekers');
+$controle('bezoekers: beheerder ziet de monitor', $b->status === 200 && str_contains($b->html, 'Meest bekeken pagina'));
+foreach (['7', '90', '365', 'onzin'] as $p) {
+    $b->ga('/admin/bezoekers?periode=' . $p);
+    if ($b->status !== 200) $controle("bezoekers: periode $p", false);
+}
+$x = $nieuw();
+$x->ga('/admin/bezoekers');
+$controle('bezoekers: zonder inlog geen toegang', $x->status === 302);
+$db->exec("UPDATE settings SET waarde = '2020-01-01:oud' WHERE sleutel = 'bezoek_geheim'");
+$db->exec("UPDATE bezoek_vandaag SET datum = '2020-01-01'");
+$tik(['pad' => '/']);
+$controle('bezoekers: een nieuwe dag wist de sporen van de vorige', $tel('SELECT COUNT(*) FROM bezoek_vandaag') === 1 && $tel("SELECT COUNT(*) FROM settings WHERE waarde = '2020-01-01:oud'") === 0);
 
 /* ---------- Aftelklok ---------- */
 $klok = function (string $start) use ($db, $nieuw): string {

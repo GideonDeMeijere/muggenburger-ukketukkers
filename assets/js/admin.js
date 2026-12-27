@@ -8,6 +8,18 @@
         });
     });
 
+    // Bezoekers: ververs het blok "nu" elke halve minuut zolang de pagina in beeld is
+    var nuBlok = document.querySelector('[data-ververs]');
+    if (nuBlok) {
+        setInterval(function () {
+            if (document.hidden) return;
+            fetch(location.href, { redirect: 'error' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (html) {
+                var vers = new DOMParser().parseFromString(html, 'text/html').querySelector('[data-ververs]');
+                if (vers) nuBlok.innerHTML = vers.innerHTML;
+            }).catch(function () { /* volgende keer beter */ });
+        }, 30000);
+    }
+
     // Uploadvak: gekozen bestanden tonen, slepen ondersteunen
     document.querySelectorAll('form[data-upload]').forEach(function (form) {
         var input = form.querySelector('input[type=file]');

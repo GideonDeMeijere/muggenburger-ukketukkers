@@ -14,6 +14,7 @@ function admin_header(string $title, string $active = ''): void
         'nieuws' => ['admin/nieuws.php', 'Nieuws'],
         'sponsors' => ['admin/sponsors.php', 'Sponsors'],
         'teksten' => ['admin/teksten.php', 'Teksten'],
+        'bezoekers' => ['admin/bezoekers.php', 'Bezoekers'],
         'gebruikers' => ['admin/gebruikers.php', 'Beheerders'],
     ];
     ?><!doctype html>
@@ -24,8 +25,8 @@ function admin_header(string $title, string $active = ''): void
 <meta name="robots" content="noindex, nofollow">
 <title><?= e($title) ?> – Beheer Ukketukkers</title>
 <link rel="icon" href="<?= e(url('assets/img/favicon.svg')) ?>" type="image/svg+xml">
-<link rel="stylesheet" href="<?= e(url('assets/css/admin.css')) ?>?v=2">
-<script src="<?= e(url('assets/js/admin.js')) ?>?v=1" defer></script>
+<link rel="stylesheet" href="<?= e(url('assets/css/admin.css')) ?>?v=3">
+<script src="<?= e(url('assets/js/admin.js')) ?>?v=2" defer></script>
 </head>
 <body>
 <header class="admin-bar">

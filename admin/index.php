@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__ . '/../inc/admin_layout.php';
+require_once __DIR__ . '/../inc/bezoek.php';
 $user = require_login();
 
 if (is_post() && ($_POST['action'] ?? '') === 'onderhoud') {
@@ -39,6 +40,11 @@ admin_header('Hoi ' . explode(' ', $user['naam'])[0] . '!', 'dashboard');
 </section>
 
 <div class="cards">
+    <a class="card" href="bezoekers.php">
+        <span class="card-number"><?= $bezoekVandaag = bezoek_totaal('bezoekers', date('Y-m-d'), date('Y-m-d')) ?></span>
+        <span class="card-label"><?= $bezoekVandaag === 1 ? 'bezoeker' : 'bezoekers' ?> vandaag</span>
+        <span class="card-action">Bezoekers bekijken</span>
+    </a>
     <a class="card" href="planning.php">
         <span class="card-number"><?= $stats['komend'] ?></span>
         <span class="card-label">komende activiteiten</span>
@@ -82,6 +88,7 @@ admin_header('Hoi ' . explode(' ', $user['naam'])[0] . '!', 'dashboard');
         <li><strong>Nieuws:</strong> schrijf een bericht met een titel, korte samenvatting en eventueel een foto. Vink 'Tonen op de website' uit om het eerst als concept te bewaren.</li>
         <li><strong>Sponsors:</strong> upload het logo van een sponsor en vul hun website in. Het logo verschijnt op de sponsorpagina en onderaan elke pagina, en linkt naar hun website.</li>
         <li><strong>Teksten:</strong> pas de teksten op de voorpagina en Over ons aan, en de startdatum voor de aftelklok.</li>
+        <li><strong>Bezoekers:</strong> zie hoeveel mensen de website bekijken, welke pagina's populair zijn en hoe ze jullie vinden.</li>
         <li><strong>Beheerders:</strong> geef andere leden van de vereniging een eigen account.</li>
     </ul>
 </section>
