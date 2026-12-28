@@ -26,7 +26,7 @@ Ga naar `/admin/` of klik op "Beheer" onderaan de site.
 |---|---|
 | **Planning** | Activiteiten toevoegen, bewerken, kopiëren en verwijderen. Met "Uitlichten" wordt een activiteit een gele hoogtepunt-kaart. Voorbije activiteiten verdwijnen automatisch naar het archief. |
 | **Foto's** | Albums per jaar aanmaken, meerdere foto's tegelijk uploaden (slepen mag ook), bijschriften en de albumfoto kiezen. Foto's worden automatisch verkleind tot maximaal 1920 px. |
-| **Teksten** | De teksten van de voorpagina en Over ons, de naam van de koning(in), de startdatum voor de aftelklok, het adres en de links naar social media. |
+| **Teksten** | De teksten van de voorpagina en Over ons, de naam van de prins of koningin, de startdatum voor de aftelklok, het adres en de links naar social media. |
 | **Bezoekers** | Hoeveel mensen de website bekijken: nu, vandaag en over langere tijd, met de populairste pagina's en waar ze vandaan komen. Zonder cookies en zonder IP-adressen te bewaren. |
 | **Beheerders** | Accounts voor andere leden toevoegen of verwijderen, en je eigen wachtwoord wijzigen. |
 

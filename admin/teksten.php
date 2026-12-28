@@ -12,8 +12,8 @@ $groups = [
     ],
     'Voorpagina' => [
         'hero_tekst' => ['Welkomsttekst', 'textarea', ''],
-        'koning_titel' => ['Naam van de koning of koningin', 'text', 'Bijvoorbeeld "Koningin Desi de Eerste".'],
-        'koning_tekst' => ['Tekst over de koning of koningin', 'textarea', ''],
+        'koning_titel' => ['Naam van de prins of koningin', 'text', 'Bijvoorbeeld "Koningin Desi de Eerste".'],
+        'koning_tekst' => ['Tekst over de prins of koningin', 'textarea', ''],
         'hofhouding' => ['Hofhouding', 'text', 'Bijvoorbeeld "Hofdame Kiki". Laat leeg om niets te tonen.'],
     ],
     'Over ons' => [
