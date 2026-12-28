@@ -126,7 +126,7 @@ INSERT IGNORE INTO settings (sleutel, waarde) VALUES
 ('carnaval_eind', '2027-02-09'),
 ('hero_tekst', 'Elk jaar rond carnaval wordt Schagen even Muggenburg. Dan hossen we met jong en oud, trekken we langs scholen en zorgcentra en sluiten we af met de verlichte optocht door het centrum.'),
 ('koning_titel', 'Koningin Desi de Eerste'),
-('koning_tekst', 'In 2026 kreeg Muggenburg zijn tweede regerende koningin. Ellen was de eerste. Samen met hofdame Kiki leidt Desi de Eerste het feest.'),
+('koning_tekst', 'In 2026 kreeg Muggenburg zijn tweede regerende koningin. Samen met hofdame Kiki leidt Desi de Eerste het feest.'),
 ('hofhouding', 'Hofdame Kiki'),
 ('over_intro', 'De Muggenburger Ukketukkers zijn de oudste carnavalsvereniging boven het IJ. Al bijna negentig jaar zorgen wij ervoor dat Schagen tijdens carnaval verandert in Muggenburg.'),
 ('over_geschiedenis', 'Wat in de jaren dertig begon met een groepje feestvierders, is uitgegroeid tot een vaste traditie in de Noordkop. Elk jaar opent de prins of koningin het feest met de sleuteloverdracht op het gemeentehuis. Vanaf dat moment is Muggenburg vijf dagen lang van de narren.\n\nIn 2026 vierden we de 89e editie, met koningin Desi aan het hoofd. In 2027 staat de 90e editie op het programma: een jubileum dat we niet ongemerkt voorbij laten gaan.'),
@@ -138,6 +138,6 @@ INSERT IGNORE INTO settings (sleutel, waarde) VALUES
 ('facebook', 'https://www.facebook.com/cvmuggenburgerukketukkers/'),
 ('instagram', ''),
 ('onderhoud', '1'),
-('schema_versie', '7'),
+('schema_versie', '8'),
 ('sponsors_tekst', 'Zonder sponsors geen carnaval in Muggenburg. Deze bedrijven en ondernemers steunen de Muggenburger Ukketukkers. Klik op een logo om naar hun website te gaan.'),
 ('onderhoud_tekst', 'De website van de Muggenburger Ukketukkers krijgt een opknapbeurt. We bouwen de wagen nog even af, kom snel terug!');

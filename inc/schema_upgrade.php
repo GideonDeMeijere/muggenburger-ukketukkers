@@ -8,7 +8,7 @@ require_once __DIR__ . '/bezoek.php';
  * Brengt een bestaande database bij met nieuwe tabellen, zodat de site na een
  * update niet opnieuw geïnstalleerd hoeft te worden. Draait één keer per versie.
  */
-const SCHEMA_VERSIE = 7;
+const SCHEMA_VERSIE = 8;
 
 function upgrade_schema(): void
 {
@@ -64,10 +64,11 @@ function upgrade_schema(): void
     foreach (bezoek_tabellen() as $sql) {
         db()->exec($sql);
     }
-    // Versie 7: feitelijke fouten in de startteksten. Alleen deze zinnen, eigen aanpassingen blijven staan.
+    // Versie 7 en 8: feitelijke fouten in de startteksten. Alleen deze zinnen, eigen aanpassingen blijven staan.
     $verbeter = db()->prepare('UPDATE settings SET waarde = REPLACE(waarde, ?, ?) WHERE sleutel = ?');
     foreach ([
-        ['koning_tekst', 'In 2026 kreeg Muggenburg voor het eerst in de geschiedenis een koningin.', 'In 2026 kreeg Muggenburg zijn tweede regerende koningin. Ellen was de eerste.'],
+        ['koning_tekst', 'In 2026 kreeg Muggenburg voor het eerst in de geschiedenis een koningin.', 'In 2026 kreeg Muggenburg zijn tweede regerende koningin.'],
+        ['koning_tekst', ' Ellen was de eerste.', ''],
         ['over_geschiedenis', 'opent de koning of koningin het feest', 'opent de prins of koningin het feest'],
         ['over_geschiedenis', 'met voor het eerst een koningin aan het hoofd', 'met koningin Desi aan het hoofd'],
         ['over_samen', 'samen met de andere verenigingen in de gemeente Schagen.', 'samen met de andere verenigingen in de gemeente Schagen: die van Warmenhuizen, Waarland, Sint Maarten en Burgerbrug.'],
